@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Render a standalone Threads analysis report from a local JSON file."""
+
+import argparse
+import base64
+from datetime import date
+import json
+from pathlib import Path
+import tempfile
+from urllib.parse import urlsplit
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+PUBLIC_METRICS = {"views", "likes", "replies", "shares", "reposts", "quotes"}
+DASHBOARD_METRICS = PUBLIC_METRICS | {"visits", "follows"}
+NOTE_FIELDS = {"hook", "reader", "observation", "brand"}
+ACCOUNT_TYPES = {
+    "guide": "정보형",
+    "field": "현장형",
+    "story": "경험형",
+    "conversation": "대화형",
+}
+CHECK_STATUSES = {"excellent", "fair", "weak", "unverified", "met", "improve"}
+
+
+def threads_link(value, expected_handle, *, post=False):
+    url = urlsplit(value)
+    if url.scheme != "https" or url.netloc.lower() not in {
+        "threads.com", "www.threads.com", "threads.net", "www.threads.net"
+    }:
+        raise ValueError(f"Threads HTTPS 주소가 필요합니다. {value}")
+    parts = url.path.strip("/").split("/")
+    required = 3 if post else 1
+    if (len(parts) != required or parts[0].lower() != expected_handle.lower()
+            or (post and (parts[1] != "post" or not parts[2]))):
+        raise ValueError(f"계정 또는 원글 주소를 확인하세요. {value}")
+    return url._replace(query="", fragment="").geturl()
+
+
+def strings(record, fields):
+    for field in fields:
+        if not isinstance(record.get(field), str) or not record[field].strip():
+            raise ValueError(f"'{field}'에 표시할 문구가 필요합니다.")
+
+
+def check_metrics(values, names):
+    if not isinstance(values, dict) or any(
+        key not in names or type(value) is not int or value < 0
+        for key, value in values.items()
+    ):
+        raise ValueError("반응 수치는 지원되는 지표 이름과 0 이상의 정수로 입력해 주세요.")
+
+
+def validate(data):
+    account = data["account"]
+    strings(account, ("handle", "profile", "period", "observed", "headline"))
+    handle = account["handle"]
+    account["profile"] = threads_link(account["profile"], handle)
+    if type(account.get("privateReport", False)) is not bool:
+        raise ValueError("privateReport는 true 또는 false로 표시해 주세요.")
+    if not account.get("method") or not all(isinstance(line, str) and line.strip() for line in account["method"]):
+        raise ValueError("계정 분석 범위와 수치의 확인 시점을 적어 주세요.")
+
+    posts = data["posts"]
+    if not posts:
+        raise ValueError("확인한 원글이 한 편 이상 필요합니다.")
+    by_url = {}
+    for post in posts:
+        strings(post, ("title", "date", "category", "url"))
+        post["date"] = date.fromisoformat(post["date"]).isoformat()
+        post["url"] = threads_link(post["url"], handle, post=True)
+        if post["url"] in by_url:
+            raise ValueError(f"같은 원글이 두 번 들어 있습니다. {post['url']}")
+        by_url[post["url"]] = post
+        check_metrics(post.get("metrics", {}), DASHBOARD_METRICS)
+        check_metrics(post.get("publicMetrics", {}), PUBLIC_METRICS)
+        if not account.get("privateReport", False):
+            if {"visits", "follows"} & post.get("metrics", {}).keys():
+                raise ValueError("프로필 방문과 직접 팔로우는 내부용 리포트에만 넣어 주세요.")
+            if not post.get("metrics"):
+                post["metrics"] = dict(post.get("publicMetrics", {}))
+        notes = post.get("analysis", {})
+        if any(key not in NOTE_FIELDS or not isinstance(value, str) for key, value in notes.items()):
+            raise ValueError(f"글별 분석 항목을 확인해 주세요. {post['url']}")
+
+    if not 1 <= len(account["branding"]) <= 3:
+        raise ValueError("브랜딩 근거는 1~3개를 적어 주세요.")
+    for item in account["branding"]:
+        strings(item, ("label", "insight"))
+        for example in item.get("examples", []):
+            strings(example, ("label", "url"))
+            example["url"] = threads_link(example["url"], handle, post=True)
+    if "perception" in account:
+        perception = account["perception"]
+        strings(perception, ("headline", "insight", "feedback"))
+        if "example" in perception:
+            example = perception["example"]
+            strings(example, ("label", "url"))
+            example["url"] = threads_link(example["url"], handle, post=True)
+    if "direction" in account:
+        direction = account["direction"]
+        strings(direction, ("verdict", "assessment", "measure"))
+        if not 1 <= len(direction["plan"]) <= 4:
+            raise ValueError("다음 발행 계획은 유형을 1~4개 적어 주세요.")
+        for group in direction["plan"]:
+            strings(group, ("label",))
+            if type(group["count"]) is not int or group["count"] < 1:
+                raise ValueError("발행 계획의 글 수는 양의 정수여야 합니다.")
+    if "principles" in account:
+        review = account["principles"]
+        strings(review, ("scope",))
+        if not 1 <= len(review["items"]) <= 12:
+            raise ValueError("글쓰기 원칙 체크리스트는 원칙을 1~12개 적어 주세요.")
+        for item in review["items"]:
+            strings(item, ("rule", "status", "advice"))
+            if item["status"] not in CHECK_STATUSES:
+                raise ValueError("평가는 excellent, fair, weak, unverified 중 하나를 선택해 주세요.")
+            if "keep" in item or "gap" in item:
+                sides = (item["keep"], item["gap"])
+                for side in sides:
+                    strings(side, ("evidence",))
+            else:
+                strings(item, ("evidence",))
+                sides = (item,)
+            for side in sides:
+                if "example" in side:
+                    example = side["example"]
+                    strings(example, ("label", "url"))
+                    strings(example, tuple(key for key in ("context", "quote") if key in example))
+                    example["url"] = threads_link(example["url"], handle, post=True)
+    if "recent" in account:
+        recent = account["recent"]
+        strings(recent, ("observed",))
+        if not 1 <= len(recent["posts"]) <= 10:
+            raise ValueError("최신 원글은 1~10편을 적어 주세요.")
+        seen = set()
+        for post in recent["posts"]:
+            strings(post, ("title", "date", "category", "url"))
+            post["date"] = date.fromisoformat(post["date"]).isoformat()
+            post["url"] = threads_link(post["url"], handle, post=True)
+            if post["url"] in seen:
+                raise ValueError(f"최신 원글 목록에 중복된 글이 있습니다. {post['url']}")
+            seen.add(post["url"])
+            named_metrics = DASHBOARD_METRICS if account.get("privateReport") else PUBLIC_METRICS
+            if any(
+                key not in named_metrics or not isinstance(value, str) or not value.strip()
+                for key, value in post.get("observedMetrics", {}).items()
+            ):
+                raise ValueError("최신 글 관찰값은 확인한 화면 표시를 문자열로 적어 주세요.")
+    categories = {post["category"] for post in posts}
+    type_map = account.get("typeMap", {})
+    if not isinstance(type_map, dict) or any(
+        category not in categories or identifier not in ACCOUNT_TYPES
+        for category, identifier in type_map.items()
+    ):
+        raise ValueError("계정 유형은 존재하는 글 분류와 guide, field, story, conversation을 연결해 주세요.")
+    for source in account.get("references", []):
+        strings(source, ("label", "url"))
+        url = urlsplit(source["url"])
+        if url.scheme != "https" or not url.hostname or url.username:
+            raise ValueError("분석 참고 자료에는 HTTPS URL을 넣어 주세요.")
+
+def render_html(data):
+    account = {key: value for key, value in data["account"].items() if key not in {"recent", "typeMap"}}
+    dashboard_data = {"account": account, "posts": data["posts"]}
+    encoded = json.dumps(dashboard_data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    template = (ASSETS / "dashboard.html").read_text(encoding="utf-8")
+    css_files = ("spotify-design.css", "report-base.css")
+    css = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in css_files)
+    icon = base64.b64encode((ASSETS / "threads-icon.svg").read_bytes()).decode("ascii")
+    return (template.replace("__REPORT_DESIGN_CSS__", css)
+            .replace("__THREADS_ICON__", "data:image/svg+xml;base64," + icon)
+            .replace("__DASHBOARD_DATA__", encoded))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path, help="UTF-8 JSON 입력")
+    parser.add_argument("output", type=Path, help="생성할 HTML 파일 경로")
+    args = parser.parse_args()
+    try:
+        if args.output.suffix.lower() != ".html":
+            raise ValueError("출력 경로는 .html로 끝나야 합니다.")
+        data = json.loads(args.input.read_text(encoding="utf-8"))
+        validate(data)
+        document = render_html(data)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".threads-analysis-", dir=args.output.parent) as directory:
+            staged = Path(directory) / "report.html"
+            staged.write_text(document, encoding="utf-8")
+            staged.replace(args.output)
+        print(args.output.resolve())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,41 @@
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+::selection { background: var(--accent); color: var(--selection-text, var(--canvas)); }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 15px/1.5 var(--font); }
+h1, h2, h3, p, dl, blockquote { margin: 0; }
+h1, h2, h3, p, blockquote, dd { word-break: keep-all; overflow-wrap: anywhere; }
+h1 { font: 800 44px/1.16 var(--font); letter-spacing: -.038em; }
+h2 { font: 700 24px/1.3 var(--font); letter-spacing: -.025em; }
+h3 { font: 700 16px/1.45 var(--font); }
+a { color: var(--link); text-underline-offset: .18em; }
+button { color: inherit; font: inherit; cursor: pointer; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.caption { color: var(--muted); font: 500 13px/1.45 var(--font); }
+.num { font-variant-numeric: tabular-nums; }
+.panel { min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); }
+.control {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xxs) var(--space-sm);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--control-radius);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: 600 14px/1.43 var(--font);
+}
+.control:hover { border-color: var(--border-hover); background: var(--control-hover); }
+.control[aria-pressed="true"] { background: var(--selected-bg); border-color: var(--selected-border); color: var(--selected-text); }
+.control.primary { background: var(--action-bg); border-color: var(--action-bg); color: var(--action-text); }
+.control.primary:hover { background: var(--action-hover); border-color: var(--action-hover); }
+.spotlight {
+  border: 1px solid var(--spotlight-border);
+  border-radius: var(--radius);
+  background: var(--spotlight-bg);
+}
+.spotlight .caption { color: var(--spotlight-caption); }
+@media (max-width: 640px) {
+  h1 { font-size: 30px; }
+  .control { min-height: 44px; }
+}

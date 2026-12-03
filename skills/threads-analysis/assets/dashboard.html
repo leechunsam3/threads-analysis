@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Threads 분석</title>
+<link rel="icon" type="image/svg+xml" href="__THREADS_ICON__">
+<style>
+__REPORT_DESIGN_CSS__
+</style>
+<style>
+.frame { width: min(100% - 2 * var(--space-lg), 1140px); margin-inline: auto; }
+.report-nav { position: sticky; top: 0; z-index: 2; min-height: var(--nav-height); background: var(--canvas); border-bottom: 1px solid var(--line); }
+.nav-row, .page-head, .panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); }
+.nav-row { min-height: var(--nav-height); }
+.nav-row a { color: var(--ink); text-decoration: none; }
+.nav-row a:hover { color: var(--link); }
+.nav-name { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-size: 16px; font-weight: 750; }
+.nav-mark { display: block; width: 30px; height: 30px; }
+.nav-links a:is(:hover, [aria-current="location"]) { color: var(--link); }
+.nav-links { display: flex; flex-wrap: wrap; justify-content: end; gap: 0 var(--space-md); font-size: 14px; }
+.nav-links a, .nav-name { white-space: nowrap; }
+.nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-xxs); }
+main { padding-bottom: var(--space-xl); }
+main [id] { scroll-margin-top: calc(var(--nav-height) + var(--space-md)); }
+.page-head { align-items: end; margin: var(--space-lg) 0 var(--space-md); }
+.identity { display: flex; flex-wrap: wrap; gap: var(--space-xxs) var(--space-sm); margin-top: var(--space-xs); }
+.scope { flex: 0 0 auto; }
+.brand-panel { padding: var(--space-lg); }
+.panel-head { flex-wrap: wrap; margin-bottom: var(--space-xs); }
+.panel-head h2 { flex: 1 1 auto; }
+.brand-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--space-md); }
+.brand-cols p { color: var(--body); font-size: 14px; margin-top: var(--space-xxs); }
+#brand { background: var(--brand-bg, var(--surface)); border-color: var(--brand-border, var(--line)); padding: var(--space-xl); }
+.brand-perception { align-self: center; }
+.brand-perception :is(h1,h2) { font-size: 44px; font-weight: var(--hero-weight, 800); line-height: 1.18; letter-spacing: -.035em; text-wrap: balance; }
+.brand-evidence { border-top: 1px solid var(--brand-border, var(--line)); margin-top: var(--space-lg); }
+.brand-evidence > summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+.brand-evidence > summary:hover { color: var(--link); }
+.brand-example { display: inline-block; margin-top: var(--space-xs); font-size: 14px; }
+.brand-feedback { margin-top: var(--space-lg); border-top: 1px solid var(--brand-border, var(--line)); padding-top: var(--space-md); }
+.brand-feedback p { max-width: 66ch; margin-top: var(--space-xxs); color: var(--body); }
+.brand-direction h2 { margin-bottom: var(--space-xs); }
+.plan-bar { display: flex; gap: 3px; margin-block: var(--space-sm) var(--space-xs); }
+.plan-bar span { min-width: 0; height: 8px; border-radius: 2px; }
+.plan-segment-0 { background: var(--accent); }
+.plan-segment-1 { background: var(--plan-1); }
+.plan-segment-2 { background: var(--plan-2); }
+.plan-segment-3 { background: var(--plan-3); }
+.direction-plan { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--space-xs); margin-top: var(--space-xs); }
+.direction-plan > div { display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; }
+.direction-plan dt { display: inline-flex; align-items: center; gap: 6px; color: var(--body); font-size: 13px; }
+.direction-plan dt span { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.direction-plan dd { margin: 0; font-size: 14px; font-weight: 700; }
+#check-title { flex: 1 1 auto; font-size: 26px; font-weight: 800; line-height: 1.3; letter-spacing: -.028em; }
+.check-entry { min-width: 0; border-top: 1px solid var(--line); }
+.check-entry summary { display: grid; grid-template-columns: minmax(0,1fr) auto 8px; align-items: center; gap: var(--space-sm); min-height: 48px; padding: var(--space-xs) var(--space-xxs); font-weight: 650; }
+.check-entry > summary > span:first-child { word-break: keep-all; overflow-wrap: anywhere; }
+.check-entry > summary { padding-inline: var(--space-sm); border-radius: var(--radius); }
+.check-entry > summary:hover { background: var(--surface-soft); color: var(--link); }
+.check-entry[open] { background: var(--canvas); }
+.check-entry[open] > summary { color: var(--link); }
+.check-status { min-width: 3.5em; padding: 2px 6px; text-align: center; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.check-status.stamp { border: 3px double currentColor; border-radius: 4px; line-height: 1.3; transform: rotate(-5deg); }
+.check-status.excellent { color: var(--success-text); background: var(--success-bg); }
+.check-status.fair { color: var(--warning-text); background: var(--warning-bg); }
+.check-status.weak { color: var(--weak-text, #ac2845); background: var(--weak-bg, #fff0f2); }
+.check-status.unverified { color: var(--muted); font-weight: 500; }
+.check-detail { padding: 0 var(--space-sm) var(--space-md); }
+.check-detail .check-evidence { max-width: 72ch; }
+.check-evidence dt { margin-top: var(--space-sm); font-weight: 750; }
+.check-evidence dd { margin: var(--space-xxs) 0 0; color: var(--body); }
+.check-evidence dt + dd + dt { border-top: 1px solid var(--line); padding-top: var(--space-sm); }
+.check-detail .check-context { color: var(--ink); }
+.check-quote { margin-block: var(--space-xs); font-size: 14px; font-weight: 650; white-space: pre-line; }
+.check-detail p + p { margin-top: var(--space-xxs); }
+.check-detail a { display: inline-block; font-size: 13px; margin-top: var(--space-xxs); }
+.recent-panel { margin-bottom: var(--space-md); }
+.brand-links, .source-links, .chips { display: flex; flex-wrap: wrap; gap: var(--space-xxs) var(--space-xs); }
+.brand-links, .source-links { margin-top: var(--space-xs); font-size: 13px; }
+
+.metric-controls { margin-block: var(--space-sm); }
+.comparison { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.comparison :is(th, td) { padding: var(--space-xs) var(--space-sm); }
+.comparison :is(th, td):first-child { padding-inline-start: 0; width: 36%; }
+.comparison :is(th, td):last-child { padding-inline-end: 0; }
+.comparison thead { color: var(--muted); font-size: 13px; }
+.comparison thead th { font-weight: 600; }
+.comparison tbody tr { border-top: 1px solid var(--line); }
+.comparison tbody tr:focus-within td, .comparison tbody tr:hover td { background: var(--surface-soft); }
+.comparison tbody tr[data-active] td { background: var(--selected-bg); }
+.comparison tbody th { font-weight: 600; }
+.category-button { min-height: 44px; width: 100%; padding: 0 var(--space-xxs); text-align: left; border: 0; border-radius: var(--radius); background: transparent; word-break: keep-all; overflow-wrap: anywhere; }
+.category-button:hover, .category-button[aria-pressed="true"] { color: var(--link); }
+.comparison .num { font-weight: 700; font-size: 15px; }
+.comparison .sample { margin-inline-start: var(--space-xs); white-space: nowrap; }
+.rail { display: block; height: 4px; margin-top: var(--space-xxs); background: var(--data-track); border-radius: var(--radius); }
+.fill { display: block; height: 100%; border-radius: inherit; background: var(--data); }
+.mix-cell .fill { background: var(--data-baseline); }
+.comparison-link { display: inline-block; margin-top: var(--space-sm); font-size: 14px; }
+#show-all { margin-top: var(--space-sm); }
+.disclosure-summary { gap: var(--space-xs); list-style: none; cursor: pointer; }
+.disclosure-summary::-webkit-details-marker { display: none; }
+.disclosure-summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+details[open] > .disclosure-summary::after { transform: translateY(2px) rotate(225deg); }
+.post-entry { border-top: 1px solid var(--line-soft); }
+.post-entry > summary { display: grid; grid-template-columns: minmax(0,1fr) auto 8px; align-items: center; gap: var(--space-sm); min-height: 52px; padding: var(--space-xs) var(--space-xxs); }
+.post-entry > summary:hover,
+.post-entry[open] > summary { color: var(--link); }
+.post-entry.spotlight { margin: var(--space-sm) 0; border-top-color: var(--spotlight-border); }
+.post-entry.spotlight > summary { min-height: 100px; color: var(--ink); padding: var(--space-md); border-radius: inherit; }
+.post-entry.spotlight > summary:hover { background: var(--spotlight-hover); }
+.post-entry.spotlight .post-title { font-size: 21px; letter-spacing: -.025em; }
+.post-entry.spotlight .post-sub { color: var(--spotlight-caption); }
+.post-entry.spotlight .selected-value { color: var(--accent); font-size: 28px; letter-spacing: -.035em; }
+.post-entry.spotlight .entry-detail { margin-inline: var(--space-sm); }
+.post-title, .post-sub { display: block; word-break: keep-all; overflow-wrap: anywhere; }
+.post-title { font-size: 15px; font-weight: 600; }
+.post-sub { color: var(--muted); font-size: 13px; }
+.selected-value { text-align: right; white-space: nowrap; font-size: 14px; font-weight: 700; }
+.selected-value small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+.entry-detail { margin: 0 0 var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--canvas); border-radius: var(--radius); }
+.entry-quote { margin-bottom: var(--space-xs); padding-left: var(--space-sm); border-left: 2px solid var(--line); white-space: pre-line; font-size: 14px; }
+.entry-metrics { display: flex; flex-wrap: wrap; gap: var(--space-xxs) var(--space-sm); color: var(--body); font-size: 13px; }
+.entry-notes { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: var(--space-xxs) var(--space-sm); margin-block: var(--space-xs); font-size: 14px; }
+.entry-notes dt { font-weight: 700; }
+.entry-notes dd { margin: 0; }
+.entry-detail > a { display: inline-block; margin-top: var(--space-xs); font-size: 13px; }
+.empty { padding-block: var(--space-sm); }
+.report-footer { padding: 0 0 var(--space-xl); }
+.method[open] > summary, .method p + p { margin-bottom: var(--space-xs); }
+#method > p + p { margin-top: var(--space-xs); }
+@media (max-width: 640px) {
+  .frame { width: calc(100% - 2 * var(--space-sm)); }
+  .page-head { align-items: flex-start; flex-direction: column; gap: var(--space-xxs); margin-top: var(--space-md); }
+  .nav-links { column-gap: var(--space-xs); font-size: 13px; }
+  .nav-name { font-size: 14px; white-space: nowrap; }
+  .brand-panel { padding: var(--space-md); }
+  .nav-links a { padding-inline: 0; }
+  .comparison :is(th, td) { padding-inline: var(--space-xxs); }
+  .comparison .num { font-size: 14px; }
+  .comparison .sample { display: block; margin-inline-start: 0; font-size: 12px; }
+  .category-button { font-size: 13px; }
+  #brand { padding: var(--space-md); }
+  .nav-mark { width: 26px; height: 26px; }
+  .nav-name { gap: var(--space-xxs); }
+  .brand-perception :is(h1,h2) { font-size: 31px; }
+  .direction-plan { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .post-entry.spotlight .post-title { font-size: 18px; }
+  .post-entry.spotlight .selected-value { font-size: 22px; }
+  .entry-notes { grid-template-columns: 1fr; }
+  .entry-notes dd + dt { margin-top: var(--space-xxs); }
+}
+</style>
+</head>
+<body>
+<nav class="report-nav" aria-label="분석 화면">
+ <div class="frame nav-row">
+  <a href="#overview" class="nav-name"><img class="nav-mark" src="__THREADS_ICON__" alt="" width="30" height="30">Threads 분석</a>
+  <div class="nav-links"><a href="#brand">브랜딩</a><a id="check-nav" href="#writing-checklist" hidden>체크리스트</a><a href="#report-data">성과</a></div>
+ </div>
+</nav>
+<main class="frame">
+<header id="overview" class="page-head">
+ <div>
+  <p class="identity caption"><a id="profile-link"></a><span id="period"></span></p>
+ </div>
+ <p id="scope" class="scope caption"></p>
+</header>
+<section id="brand" class="panel brand-panel recent-panel" aria-label="브랜딩 요약">
+ <div id="brand-perception" class="brand-perception"></div>
+ <details class="brand-evidence">
+  <summary class="disclosure-summary">브랜딩 근거</summary>
+  <div id="branding" class="brand-cols"></div>
+  <div id="brand-feedback" class="brand-feedback" hidden></div>
+ </details>
+</section>
+<section id="writing-checklist" class="panel brand-panel recent-panel" aria-labelledby="check-title" hidden>
+ <div class="panel-head"><h2 id="check-title">글쓰기 원칙 체크리스트</h2><p id="check-scope" class="caption"></p></div>
+ <div id="checks"></div>
+</section>
+<section id="report-data" class="panel brand-panel recent-panel" aria-labelledby="data-title">
+ <div class="panel-head"><h2 id="data-title">글 유형별 성과</h2><p id="comparison-scope" class="caption"></p></div>
+ <div id="metric-buttons" class="chips metric-controls" role="group" aria-label="비교할 성과 지표"></div>
+ <table class="comparison">
+  <thead><tr><th scope="col">글 유형</th><th scope="col">발행 비중</th><th scope="col" id="comparison-metric"></th></tr></thead>
+  <tbody id="comparison-rows"></tbody>
+ </table>
+ <a id="filtered-examples" class="comparison-link" href="#posts-section" hidden></a>
+</section>
+<section id="posts-section" class="panel brand-panel recent-panel" aria-labelledby="posts-title" hidden>
+ <div class="panel-head">
+  <h2 id="posts-title">반응 상위 글</h2>
+  <p id="post-scope" class="caption" aria-live="polite"></p>
+ </div>
+ <div id="posts"></div>
+ <p id="empty" class="caption empty" hidden>이 유형은 상세 분석 사례가 없어요. 다른 유형을 골라보세요.</p>
+ <button id="show-all" class="control" type="button" aria-expanded="false" aria-controls="posts" hidden>사례 더 보기</button>
+</section>
+<section id="brand-direction" class="panel brand-panel recent-panel brand-direction" aria-labelledby="direction-title" hidden></section>
+</main>
+<footer class="frame report-footer">
+ <details class="method"><summary class="control disclosure-summary">집계 기준</summary><div id="method" class="caption"></div></details>
+</footer>
+<script id="dataset" type="application/json">__DASHBOARD_DATA__</script>
+<script>
+(() => {
+const input = JSON.parse(document.querySelector("#dataset").textContent);
+const {account, posts} = input;
+const $ = selector => document.querySelector(selector);
+const make = (tag, className, text) => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+};
+const link = (label, href) => {
+  const element = make("a","",label);
+  element.href = href;
+  return element;
+};
+const chip = (label, field, value) => {
+  const button = make("button","control",label);
+  button.type = "button";
+  button.dataset[field] = value;
+  return button;
+};
+const config = {
+  views:{label:"조회", unit:"회"},
+  visits:{label:"프로필 방문", unit:"회"},
+  follows:{label:"직접 팔로우", unit:"건"},
+  rate:{label:"1천 조회당 팔로우", unit:"건"},
+  likes:{label:"좋아요", unit:"개"},
+  replies:{label:"답글", unit:"개"},
+  shares:{label:"공유", unit:"회"},
+  reposts:{label:"리포스트", unit:"회"},
+  quotes:{label:"인용", unit:"회"}
+};
+const whole = new Intl.NumberFormat("ko-KR",{maximumFractionDigits:1});
+const decimal = new Intl.NumberFormat("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const val = (post,key) => {
+  const stats = post.metrics || {};
+  return key === "rate" ? (stats.views > 0 && Number.isInteger(stats.follows) ? stats.follows*1000/stats.views : null) : (stats[key] ?? null);
+};
+const format = (value, key) => (key === "rate" ? decimal : whole).format(value);
+const numeric = (value, key) => format(value,key) + config[key].unit;
+const median = values => {
+  values.sort((a,b) => a-b);
+  return (values[Math.floor(values.length/2)] + values[Math.floor((values.length-1)/2)]) / 2;
+};
+const available = Object.keys(config).filter(key => posts.some(post => val(post,key) !== null));
+let metric = ["follows","replies","shares",...available].find(key => available.includes(key)) || "";
+let selected = "";
+let expanded = false;
+const CASE_LIMIT = 3;
+const opened = new Set();
+const cases = posts.filter(post => Object.values(post.analysis || {}).some(value => value.trim()));
+const subset = [...new Set(posts.map(post => post.category))].map(name => ({
+  name, entries:posts.filter(post => post.category === name)
+})).sort((a,b) => b.entries.length-a.entries.length);
+const byType = new Map(subset.map(group => [group.name,group]));
+const percent = new Intl.NumberFormat("ko-KR",{style:"percent",maximumFractionDigits:1});
+const average = new Intl.NumberFormat("ko-KR",{maximumFractionDigits:2});
+const metricHeading = key => ({
+  views:"조회 중앙값", rate:"1천 조회당 팔로우"
+})[key] || "편당 " + config[key].label;
+function aggregate(group, key) {
+  const rows = group.entries.filter(post => val(post,key) !== null);
+  if (!rows.length) return {value:null,known:0};
+  const sum = field => rows.reduce((total,post) => total + val(post,field),0);
+  const value = key === "views" ? median(rows.map(post => val(post,key))) :
+    key === "rate" ? sum("follows")*1000/sum("views") : sum(key)/rows.length;
+  return {value,known:rows.length};
+}
+function renderBranding() {
+  const perception = $("#brand-perception");
+  const {headline, feedback, example} = account.perception || {};
+  perception.append(make("h1","",headline || account.headline));
+  if (example) {
+    const source = link("대표 글 · " + example.label,example.url);
+    source.className = "brand-example";
+    perception.append(source);
+  }
+  if (feedback) {
+    const followup = $("#brand-feedback");
+    followup.append(make("h3","","브랜딩 피드백"),make("p","",feedback));
+    followup.hidden = false;
+  }
+  const container = $("#branding");
+  for (const part of account.branding) {
+    const item = make("article");
+    item.append(make("h3","",part.label),make("p","",part.insight));
+    const evidence = (part.examples || []).filter(source => source.url !== example?.url);
+    if (evidence.length) {
+      const links = make("div","brand-links");
+      for (const source of evidence) links.append(link(source.label,source.url));
+      item.append(links);
+    }
+    container.append(item);
+  }
+  if (account.direction) {
+    const {plan} = account.direction;
+    const direction = $("#brand-direction");
+    const planSize = plan.reduce((total,group) => total+group.count,0);
+    const mix = make("dl","direction-plan");
+    const bar = make("div","plan-bar");
+    bar.setAttribute("aria-hidden","true");
+    for (const [index,group] of plan.entries()) {
+      const style = "plan-segment-" + index;
+      const units = planSize <= 30 ? group.count : 1;
+      for (let i=0;i<units;i++) {
+        const segment = make("span",style);
+        segment.style.flexGrow = group.count/units;
+        bar.append(segment);
+      }
+      const item = make("div");
+      const label = make("dt");
+      label.append(make("span",style),group.label);
+      item.append(label,make("dd","num",group.count + "편"));
+      mix.append(item);
+    }
+    const planTitle = make("h2","","다음 " + planSize + "편 발행 계획");
+    planTitle.id = "direction-title";
+    direction.append(planTitle,bar,mix);
+    direction.hidden = false;
+  }
+}
+function addCheckExample(detail, {evidence, example}) {
+  if (example?.context) detail.append(make("p","check-context",example.context));
+  if (example?.quote) detail.append(make("blockquote","check-quote","“" + example.quote + "”"));
+  detail.append(make("p","",evidence));
+  if (example) detail.append(link(example.label,example.url));
+}
+function renderChecklist() {
+  if (!account.principles) return;
+  const legacyGrades = {met:"excellent",improve:"fair"};
+  const states = {excellent:"우수",fair:"보통",weak:"미흡",unverified:"평가 보류"};
+  $("#check-scope").textContent = account.principles.scope;
+  for (const {rule,status,evidence,advice,example,keep,gap} of account.principles.items) {
+    const item = make("details","check-entry");
+    item.name = "writing-principle";
+    const heading = make("summary","disclosure-summary");
+    const body = make("div","check-detail");
+    const grade = legacyGrades[status] || status;
+    const stampClass = grade === "unverified" ? "" : " stamp";
+    heading.append(make("span","",rule),make("span","check-status " + grade + stampClass,states[grade]));
+    if (keep && gap) {
+      const notes = make("dl","check-evidence");
+      for (const [label,side] of [
+        ["강점",keep],
+        [grade === "unverified" ? "확인 범위" : "보완점",gap],
+        ["다음 글 제안",{evidence:advice}]
+      ]) {
+        const detail = make("dd");
+        addCheckExample(detail,side);
+        notes.append(make("dt","",label),detail);
+      }
+      body.append(notes);
+    } else {
+      addCheckExample(body,{evidence,example});
+      body.append(make("p","",advice));
+    }
+    item.append(heading,body);
+    $("#checks").append(item);
+  }
+  $("#check-nav").hidden = false;
+  $("#writing-checklist").hidden = false;
+}
+function initialize() {
+  document.title = "Threads 분석 · " + account.handle;
+  const profile = $("#profile-link");
+  profile.href = account.profile;
+  profile.textContent = account.handle;
+  $("#period").textContent = account.period;
+  $("#scope").textContent = (account.privateReport ? "내부용 · " : "") + account.observed + " 관찰";
+  $("#posts-section").hidden = !cases.length;
+  $("#metric-buttons").hidden = available.length < 2;
+  for (const key of available) $("#metric-buttons").append(chip(config[key].label,"metric",key));
+  $("#comparison-metric").hidden = !metric;
+  for (const line of account.method) $("#method").append(make("p","",line));
+  if (account.references?.length) {
+    const sources = make("p","source-links");
+    for (const source of account.references) sources.append(link(source.label,source.url));
+    $("#method").append(sources);
+  }
+  renderBranding();
+  renderChecklist();
+}
+function metricCell(label, ratio, sample, className) {
+  const cell = make("td",className);
+  cell.append(make("strong","num",label));
+  if (sample) cell.append(make("span","caption sample"," " + sample));
+  if (ratio !== null) {
+    const bar = make("span","rail");
+    bar.setAttribute("aria-hidden","true");
+    const fill = make("span","fill");
+    fill.style.width = (ratio*100) + "%";
+    bar.append(fill);
+    cell.append(bar);
+  }
+  return cell;
+}
+function updateComparison() {
+  for (const button of $("#metric-buttons").children) {
+    button.setAttribute("aria-pressed",String(button.dataset.metric === metric));
+  }
+  if (metric) $("#comparison-metric").textContent = metricHeading(metric);
+  const rows = subset.map(group => ({
+    ...group, performance:metric ? aggregate(group,metric) : null
+  }));
+  const observed = rows.reduce((total,row) => total + (row.performance?.known || 0),0);
+  const maximum = Math.max(0,...rows.map(row => row.performance?.value ?? 0));
+  $("#comparison-scope").textContent = "원글 " + whole.format(posts.length) + "편" +
+    (metric ? " · 수치 확인 " + whole.format(observed) + "편" : "");
+  const table = $("#comparison-rows");
+  const focusedCategory = table.contains(document.activeElement) ? document.activeElement.dataset.category : "";
+  table.replaceChildren();
+  for (const {name, entries, performance} of rows) {
+    const row = make("tr");
+    row.toggleAttribute("data-active",selected === name);
+    const header = make("th");
+    header.scope = "row";
+    if (cases.length) {
+      const button = chip(name,"category",name);
+      button.className = "category-button";
+      button.setAttribute("aria-controls","posts-section");
+      button.setAttribute("aria-pressed",String(selected === name));
+      header.append(button);
+    } else {
+      header.textContent = name;
+    }
+    const share = entries.length/posts.length;
+    row.append(header,metricCell(percent.format(share),share,whole.format(entries.length) + "편","mix-cell"));
+    if (performance) {
+      const {value,known} = performance;
+      const label = value === null ? "미확인" :
+        ["views","rate"].includes(metric) ? numeric(value,metric) : average.format(value) + config[metric].unit;
+      const score = metricCell(label,
+        value === null ? null : value/(maximum || 1),
+        value === null ? "" : whole.format(known) + "편 기준","");
+      row.append(score);
+    }
+    table.append(row);
+    if (name === focusedCategory) header.firstElementChild?.focus({preventScroll:true});
+  }
+  const examplesLink = $("#filtered-examples");
+  examplesLink.hidden = !selected || !cases.some(post => post.category === selected);
+  examplesLink.textContent = selected + " 글 사례 보기";
+}
+function addNote(list, label, text) {
+  if (text) list.append(make("dt","",label),make("dd","",text));
+}
+function postDetail(post, index) {
+  const measure = metric;
+  const score = measure ? val(post,measure) : null;
+  const entry = make("details",index === 0 && score > 0 ? "post-entry spotlight" : "post-entry");
+  entry.dataset.url = post.url;
+  entry.open = opened.has(post.url);
+  entry.addEventListener("toggle",() => {
+    if (!entry.isConnected) return;
+    if (entry.open) opened.add(post.url);
+    else opened.delete(post.url);
+  });
+  const summary = make("summary","disclosure-summary");
+  const heading = make("span");
+  heading.append(make("span","post-title",post.title),make("span","post-sub",post.category + " · " + post.date.slice(5).replace("-",".")));
+  const valueLabel = make("span","selected-value num",score === null ? "" : numeric(score,measure));
+
+  summary.append(heading,valueLabel);
+  const body = make("div","entry-detail");
+  if (post.excerpt) body.append(make("blockquote","entry-quote",post.excerpt));
+  const notes = make("dl","entry-notes");
+  const analysis = post.analysis || {};
+  addNote(notes,"훅",analysis.hook);
+  addNote(notes,"독자",analysis.reader);
+  addNote(notes,"반응",analysis.observation);
+  addNote(notes,"브랜딩",analysis.brand);
+  if (measure && score !== null) {
+    const comparable = byType.get(post.category).entries.filter(other => val(other,measure) !== null);
+    if (comparable.length > 1) {
+      const rank = comparable.filter(other => val(other,measure) > score).length + 1;
+      addNote(notes,"유형 내 순위",rank + "위 / " + comparable.length + "편");
+    }
+  }
+  if (notes.childElementCount) body.append(notes);
+  body.append(link("Threads 원글 보기",post.url));
+  entry.append(summary,body);
+  return entry;
+}
+function updatePosts() {
+  const examples = cases.filter(post => !selected || post.category === selected);
+  const measured = metric ? examples.filter(post => val(post,metric) > 0) : [];
+  const ranked = measured.length > 0;
+  const list = ranked
+    ? measured.sort((a,b) => val(b,metric)-val(a,metric))
+    : examples.sort((a,b) => b.date.localeCompare(a.date));
+  $("#posts-title").textContent = ranked ? "반응 상위 글" : "원글 분석 사례";
+  $("#posts").replaceChildren(...(expanded ? list : list.slice(0,CASE_LIMIT)).map(postDetail));
+  const button = $("#show-all");
+  button.hidden = list.length <= CASE_LIMIT;
+  button.textContent = expanded ? "추가 사례 접기" : "사례 " + (list.length - CASE_LIMIT) + "편 더 보기";
+  button.setAttribute("aria-expanded",String(expanded));
+  $("#empty").hidden = Boolean(list.length);
+  const measuredInList = metric && list.some(post => val(post,metric) !== null);
+  $("#post-scope").textContent = [selected, measuredInList ? config[metric].label + " 기준" : "", list.length + "편"]
+    .filter(Boolean).join(" · ");
+}
+document.addEventListener("click", event => {
+  const button = event.target.closest("button[data-metric],button[data-category]");
+  if (!button) return;
+  if (button.dataset.metric) metric = button.dataset.metric;
+  else selected = selected === button.dataset.category ? "" : button.dataset.category;
+  expanded = false;
+  updateComparison();
+  updatePosts();
+});
+$("#show-all").addEventListener("click",() => {
+  expanded = !expanded;
+  updatePosts();
+});
+function updateCurrentSection() {
+  for (const item of document.querySelectorAll(".nav-links a")) {
+    if (item.hash === location.hash) item.setAttribute("aria-current","location");
+    else item.removeAttribute("aria-current");
+  }
+}
+addEventListener("hashchange",updateCurrentSection);
+initialize();
+updateCurrentSection();
+updateComparison();
+updatePosts();
+})();
+</script>
+</body>
+</html>
