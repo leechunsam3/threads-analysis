@@ -80,6 +80,44 @@ main [id] { scroll-margin-top: calc(var(--nav-height) + var(--space-md)); }
 .brand-links, .source-links, .chips { display: flex; flex-wrap: wrap; gap: var(--space-xxs) var(--space-xs); }
 .brand-links, .source-links { margin-top: var(--space-xs); font-size: 13px; }
 
+
+.growth-panel { overflow-wrap: anywhere; }
+.growth-entry { border-top: 1px solid var(--line); }
+.growth-entry > summary { display: grid; grid-template-columns: 3.75em minmax(0,1fr) 10px; align-items: baseline; gap: var(--space-sm); padding: var(--space-md) var(--space-xxs); }
+.growth-entry > summary::after { align-self: center; }
+.growth-entry > summary:hover .growth-title { text-decoration: underline; text-underline-offset: .2em; }
+.growth-kind { font-size: 14px; font-weight: 750; color: var(--muted); }
+.growth-kind.keep { color: var(--success-text); }
+.growth-kind.change { color: var(--warning-text); }
+.growth-title { color: var(--ink); font-size: 19px; line-height: 1.4; letter-spacing: -.024em; word-break: keep-all; }
+.growth-detail { margin: 0 0 var(--space-lg) calc(3.75em + var(--space-sm) + var(--space-xxs)); }
+.review-notes { max-width: 75ch; display: grid; grid-template-columns: 6em minmax(0,1fr); gap: var(--space-xs) var(--space-md); }
+.review-notes dt { color: var(--muted); font-size: 13px; font-weight: 650; padding-top: 2px; }
+.review-notes dd { color: var(--body); margin: 0; }
+.growth-links { list-style: none; margin: 0; padding: 0; }
+.check-detail .cite-principles { margin-top: var(--space-sm); }
+.growth-links li + li { margin-top: var(--space-xxs); }
+.principle-sources { border-top: 1px solid var(--line); }
+.principle-sources > summary { display: flex; width: fit-content; align-items: center; min-height: 44px; color: var(--body); font-weight: 600; font-size: 14px; }
+.principle-sources > summary:hover { color: var(--link); }
+.standalone-guide { padding-inline: var(--space-lg); }
+.standalone-guide .principle-sources { border: 0; }
+.guide-entry { border-top: 1px solid var(--line); }
+.guide-entry > summary, .report-source-list > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 46px; padding: var(--space-xs) var(--space-xxs); }
+.guide-entry > summary::after, .report-source-list > summary::after { flex: none; }
+.guide-entry > summary { font-weight: 650; }
+.guide-entry > summary:hover, .report-source-list > summary:hover { color: var(--link); }
+.guide-entry[open] > summary { color: var(--link); }
+.guide-entry .review-notes { margin: 0 var(--space-xxs) var(--space-md); }
+.report-source-list > summary { justify-content: flex-start; color: var(--muted); font-size: 14px; }
+.source-reading { list-style: none; margin: 0; padding: 0; max-width: 78ch; }
+.source-reading li { border-inline-start: 2px solid var(--line-soft); padding-inline-start: var(--space-sm); margin: var(--space-xs) 0 var(--space-md); }
+.source-reading p { color: var(--body); margin-top: var(--space-xxs); font-size: 14px; }
+.experiment-question { font-size: 20px; line-height: 1.4; margin-block: var(--space-md); max-width: 56ch; color: var(--ink); letter-spacing: -.02em; }
+.experiment-body { border-inline-start: 2px solid var(--accent); padding-inline-start: var(--space-md); }
+.experiment-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); }
+.experiment-copy { width: 100%; margin-top: var(--space-xs); padding: var(--space-sm); background: var(--canvas); border: 1px solid var(--line-soft); color: var(--ink); font: inherit; border-radius: var(--radius); }
+
 .metric-controls { margin-block: var(--space-sm); }
 .comparison { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
 .comparison :is(th, td) { padding: var(--space-xs) var(--space-sm); }
@@ -98,6 +136,22 @@ main [id] { scroll-margin-top: calc(var(--nav-height) + var(--space-md)); }
 .rail { display: block; height: 4px; margin-top: var(--space-xxs); background: var(--data-track); border-radius: var(--radius); }
 .fill { display: block; height: 100%; border-radius: inherit; background: var(--data); }
 .mix-cell .fill { background: var(--data-baseline); }
+.experiment-jump { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; }
+#role-mix, #repeat-evidence { margin-top: var(--space-md); background: var(--canvas); border-radius: var(--radius); padding: var(--space-xs) var(--space-md); }
+#role-mix > summary, #repeat-evidence summary { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; color: var(--ink); font-weight: 650; cursor: pointer; }
+#role-mix > summary:hover, #repeat-evidence summary:hover { color: var(--link); }
+#repeat-evidence .repeat-body { display: grid; gap: var(--space-xs); padding-bottom: var(--space-sm); }
+#repeat-evidence .repeat-body > p { max-width: 75ch; }
+#repeat-evidence .repeat-change { font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; }
+#role-mix { margin-top: var(--space-xs); }
+.role-table { width: 100%; border-collapse: collapse; text-align: left; margin-block: var(--space-xs); }
+.role-table :is(td, th) { padding: var(--space-xs) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.role-table th { font-weight: 600; }
+.role-table thead th { font-size: 13px; color: var(--muted); }
+.role-table :is(td, th):first-child { width: 3.3em; }
+.role-table :is(td, th):nth-child(2) { width: 3.3em; }
+.role-table td a { word-break: keep-all; overflow-wrap: anywhere; }
+.role-source { display: inline-block; padding-block: var(--space-xs); font-size: 13px; }
 .comparison-link { display: inline-block; margin-top: var(--space-sm); font-size: 14px; }
 #show-all { margin-top: var(--space-sm); }
 .disclosure-summary { gap: var(--space-xs); list-style: none; cursor: pointer; }
@@ -132,6 +186,13 @@ details[open] > .disclosure-summary::after { transform: translateY(2px) rotate(2
 .method[open] > summary, .method p + p { margin-bottom: var(--space-xs); }
 #method > p + p { margin-top: var(--space-xs); }
 @media (max-width: 640px) {
+
+  .growth-entry > summary { grid-template-columns: 2.3em minmax(0,1fr) 8px; gap: var(--space-xs); }
+  .growth-title, .experiment-question { font-size: 17px; }
+  .growth-detail { margin-inline-start: 0; }
+  .review-notes { grid-template-columns: 1fr; gap: 2px; }
+  .review-notes dd + dt { margin-top: var(--space-xs); }
+  .experiment-body { padding-inline-start: var(--space-sm); }
   .frame { width: calc(100% - 2 * var(--space-sm)); }
   .page-head { align-items: flex-start; flex-direction: column; gap: var(--space-xxs); margin-top: var(--space-md); }
   .nav-links { column-gap: var(--space-xs); font-size: 13px; }
@@ -158,7 +219,7 @@ details[open] > .disclosure-summary::after { transform: translateY(2px) rotate(2
 <nav class="report-nav" aria-label="분석 화면">
  <div class="frame nav-row">
   <a href="#overview" class="nav-name"><img class="nav-mark" src="__THREADS_ICON__" alt="" width="30" height="30">Threads 분석</a>
-  <div class="nav-links"><a href="#brand">브랜딩</a><a id="check-nav" href="#writing-checklist" hidden>체크리스트</a><a href="#report-data">성과</a></div>
+  <div class="nav-links"><a href="#brand">브랜딩</a><a id="check-nav" href="#writing-checklist" hidden>체크리스트</a><a id="growth-nav" href="#growth-review" hidden>방향</a><a href="#report-data">성과</a></div>
  </div>
 </nav>
 <main class="frame">
@@ -179,6 +240,21 @@ details[open] > .disclosure-summary::after { transform: translateY(2px) rotate(2
 <section id="writing-checklist" class="panel brand-panel recent-panel" aria-labelledby="check-title" hidden>
  <div class="panel-head"><h2 id="check-title">글쓰기 원칙 체크리스트</h2><p id="check-scope" class="caption"></p></div>
  <div id="checks"></div>
+ <details id="principle-sources" class="principle-sources" hidden>
+  <summary class="disclosure-summary" id="source-count"></summary>
+  <div id="guide-concerns"></div>
+  <details id="report-source-list" class="report-source-list" hidden>
+   <summary class="disclosure-summary" id="applied-source-count"></summary>
+   <ul id="source-reading" class="source-reading"></ul>
+  </details>
+  <a class="comparison-link" href="https://github.com/leechunsam3/threads-analysis/blob/main/skills/threads-analysis/references/billy-field-guide.md">주제별 원문 가이드 전체 보기</a>
+ </details>
+</section>
+<aside id="standalone-guide" class="panel recent-panel standalone-guide" aria-label="글쓰기 참고 자료" hidden></aside>
+<section id="growth-review" class="panel brand-panel recent-panel growth-panel" aria-labelledby="growth-title" hidden>
+ <div class="panel-head"><h2 id="growth-title">계정 운영 방향</h2></div>
+ <div id="growth-decisions"></div>
+ <a class="experiment-jump" id="experiment-jump" href="#growth-experiment" hidden>다음 글 실험 보기</a>
 </section>
 <section id="report-data" class="panel brand-panel recent-panel" aria-labelledby="data-title">
  <div class="panel-head"><h2 id="data-title">글 유형별 성과</h2><p id="comparison-scope" class="caption"></p></div>
@@ -187,6 +263,16 @@ details[open] > .disclosure-summary::after { transform: translateY(2px) rotate(2
   <thead><tr><th scope="col">글 유형</th><th scope="col">발행 비중</th><th scope="col" id="comparison-metric"></th></tr></thead>
   <tbody id="comparison-rows"></tbody>
  </table>
+ <div id="repeat-evidence" aria-live="polite" hidden></div>
+ <details id="role-mix" hidden>
+  <summary class="disclosure-summary">글이 맡은 역할</summary>
+  <p id="role-scope" class="caption"></p>
+  <table class="role-table" aria-label="글의 역할별 편수와 사례" aria-describedby="role-scope">
+   <thead><tr><th scope="col">역할</th><th scope="col">편수</th><th scope="col">원글 사례</th></tr></thead>
+   <tbody id="role-rows"></tbody>
+  </table>
+  <a href="https://www.threads.com/@billy___ssam/post/DSv0qjCk4dy" class="role-source">분류 기준 · 빌리쌤 원문</a>
+ </details>
  <a id="filtered-examples" class="comparison-link" href="#posts-section" hidden></a>
 </section>
 <section id="posts-section" class="panel brand-panel recent-panel" aria-labelledby="posts-title" hidden>
@@ -199,6 +285,16 @@ details[open] > .disclosure-summary::after { transform: translateY(2px) rotate(2
  <button id="show-all" class="control" type="button" aria-expanded="false" aria-controls="posts" hidden>사례 더 보기</button>
 </section>
 <section id="brand-direction" class="panel brand-panel recent-panel brand-direction" aria-labelledby="direction-title" hidden></section>
+<section id="growth-experiment" class="panel brand-panel recent-panel growth-panel" aria-labelledby="experiment-title" hidden>
+ <h2 id="experiment-title">다음 글 실험</h2>
+ <h3 id="experiment-question" class="experiment-question"></h3>
+ <dl id="experiment-notes" class="experiment-body review-notes"></dl>
+ <div class="experiment-tools">
+  <button id="copy-experiment" type="button" class="control">실험 계획 복사</button>
+  <span id="copy-result" class="caption" role="status"></span>
+ </div>
+ <textarea id="experiment-copy-text" class="experiment-copy" rows="7" aria-label="복사할 실험 계획" readonly hidden></textarea>
+</section>
 </main>
 <footer class="frame report-footer">
  <details class="method"><summary class="control disclosure-summary">집계 기준</summary><div id="method" class="caption"></div></details>
@@ -332,12 +428,31 @@ function addCheckExample(detail, {evidence, example}) {
   detail.append(make("p","",evidence));
   if (example) detail.append(link(example.label,example.url));
 }
+const principleSources = new Map();
+for (const source of account.growthReview?.sources || []) {
+  if (!principleSources.has(source.url)) principleSources.set(source.url,{...source,principles:new Set()});
+  principleSources.get(source.url).principles.add(source.principle);
+}
+function principleLinks(urls) {
+  const list = make("ul","growth-links cite-principles");
+  for (const url of new Set(urls || [])) {
+    const source = principleSources.get(url);
+    if (!source) continue;
+    const item = make("li");
+    item.append(link("빌리쌤 원문 · " + source.title,source.url));
+    list.append(item);
+  }
+  return list;
+}
 function renderChecklist() {
   if (!account.principles) return;
+  if (account.principles.items.some(item => item.sourceUrls?.length)) {
+    $("#check-title").textContent = "빌리쌤 원칙 체크리스트";
+  }
   const legacyGrades = {met:"excellent",improve:"fair"};
   const states = {excellent:"우수",fair:"보통",weak:"미흡",unverified:"평가 보류"};
   $("#check-scope").textContent = account.principles.scope;
-  for (const {rule,status,evidence,advice,example,keep,gap} of account.principles.items) {
+  for (const {rule,status,evidence,advice,example,keep,gap,sourceUrls} of account.principles.items) {
     const item = make("details","check-entry");
     item.name = "writing-principle";
     const heading = make("summary","disclosure-summary");
@@ -361,11 +476,149 @@ function renderChecklist() {
       addCheckExample(body,{evidence,example});
       body.append(make("p","",advice));
     }
+    const sources = principleLinks(sourceUrls);
+    if (sources.childElementCount) body.append(sources);
     item.append(heading,body);
     $("#checks").append(item);
   }
   $("#check-nav").hidden = false;
   $("#writing-checklist").hidden = false;
+}
+
+function renderPrincipleLibrary() {
+  const guide = input.fieldGuide || [];
+  if (!guide.length && !principleSources.size) return;
+  const library = $("#principle-sources");
+  if (library.parentElement.hidden) {
+    const outsideChecklist = $("#standalone-guide");
+    outsideChecklist.append(library);
+    outsideChecklist.hidden = false;
+  }
+  for (const topic of guide) {
+    const entry = make("details","guide-entry");
+    entry.name = "field-guide-concern";
+    const heading = make("summary","disclosure-summary",topic.concern);
+    const notes = make("dl","review-notes");
+    addNote(notes,"살펴볼 단서",topic.look);
+    addNote(notes,"다음 한 편",topic.tryNext);
+    const citation = make("dd");
+    citation.append(link(topic.title,topic.url));
+    notes.append(make("dt","","빌리쌤 원문"),citation);
+    entry.append(heading,notes);
+    $("#guide-concerns").append(entry);
+  }
+  const countLabel = "빌리쌤 원문 " + principleSources.size + "편";
+  $("#source-count").textContent = guide.length ? "내 고민으로 찾기" : countLabel;
+  const sourceList = $("#source-reading");
+  for (const [url,{title,principles}] of principleSources) {
+    const item = make("li");
+    item.append(link(title,url));
+    for (const principle of principles) item.append(make("p","",principle));
+    sourceList.append(item);
+  }
+  if (principleSources.size && guide.length) {
+    $("#applied-source-count").textContent = "이번 분석에 적용한 원문 " + principleSources.size + "편";
+    $("#report-source-list").hidden = false;
+  } else if (principleSources.size) {
+    library.append(sourceList);
+  }
+  library.hidden = false;
+}
+
+function renderGrowthReview() {
+  const review = account.growthReview;
+  if (!review) return;
+  const kinds = {keep:"유지",change:"보완",test:"검증"};
+  const decisions = $("#growth-decisions");
+  for (const finding of review.decisions || []) {
+    const entry = make("details","growth-entry");
+    entry.name = "growth-decision";
+    const summary = make("summary","disclosure-summary");
+    summary.append(make("span","growth-kind " + finding.kind,kinds[finding.kind]),make("strong","growth-title",finding.title));
+    const detail = make("dl","growth-detail review-notes");
+    addNote(detail,"내 글에서",finding.observation);
+    if (finding.evidence?.length) {
+      const links = make("ul","growth-links");
+      for (const source of finding.evidence) {
+        const item = make("li");
+        item.append(link(source.title,source.url));
+        links.append(item);
+      }
+      const references = make("dd");
+      references.append(links);
+      detail.append(make("dt","","근거 글"),references);
+    }
+    addNote(detail,"다음 글에서",finding.action);
+    addNote(detail,"확인할 반응",finding.metric);
+    const sources = principleLinks(finding.sourceUrls);
+    if (sources.childElementCount) {
+      const references = make("dd");
+      references.append(sources);
+      detail.append(make("dt","","적용 원칙"),references);
+    }
+    entry.append(summary,detail);
+    decisions.append(entry);
+  }
+  if (decisions.childElementCount) $("#growth-review").hidden = false;
+  if (review.experiment) {
+    renderExperiment(review.experiment);
+    $("#experiment-jump").hidden = !decisions.childElementCount;
+  }
+  const nav = $("#growth-nav");
+  if (!$("#growth-review").hidden) nav.hidden = false;
+  else if (!$("#growth-experiment").hidden) {
+    nav.href = "#growth-experiment";
+    nav.textContent = "실험";
+    nav.hidden = false;
+  }
+}
+function renderExperiment(experiment) {
+  const fields = [
+    ["같게 둘 조건",experiment.hold],
+    ["바꿀 한 가지",experiment.change],
+    ["측정 방법",experiment.measure],
+    ["판단 기준",experiment.decision]
+  ];
+  $("#growth-experiment").hidden = false;
+  $("#experiment-question").textContent = experiment.question;
+  const notes = $("#experiment-notes");
+  for (const [label,text] of fields) addNote(notes,label,text);
+  const copy = [experiment.question,...fields.filter(([,value]) => value).map(([label,value]) => label + " — " + value)].join("\n\n");
+  $("#copy-experiment").addEventListener("click",async () => {
+    const status = $("#copy-result");
+    const manual = $("#experiment-copy-text");
+    try {
+      await navigator.clipboard.writeText(copy);
+      status.textContent = "실험 계획을 복사했어요.";
+      manual.hidden = true;
+    } catch {
+      manual.value = copy;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      status.textContent = "선택한 내용을 복사해 주세요.";
+    }
+  });
+}
+
+__REPEAT_EVIDENCE_JS__
+function renderRoleMix() {
+  const roles = [["info","정보"],["empathy","공감"],["invite","참여"],["identity","소개"],["humor","재미"]];
+  const groups = roles.map(([key,label]) => ({label,entries:posts.filter(post => post.role === key)}));
+  const classified = groups.reduce((total,group) => total + group.entries.length,0);
+  if (!classified) return;
+  $("#role-scope").textContent = "분류 " + whole.format(classified) + "편 / 전체 " + whole.format(posts.length) + "편";
+  for (const {label,entries} of groups) {
+    const row = make("tr");
+    const role = make("th","",label);
+    role.scope = "row";
+    const example = make("td");
+    if (entries.length) example.append(link(entries[0].title,entries[0].url));
+    else example.textContent = "해당 없음";
+    row.append(role,make("td","num",whole.format(entries.length) + "편"),example);
+    $("#role-rows").append(row);
+  }
+  $("#role-mix").hidden = false;
 }
 function initialize() {
   document.title = "Threads 분석 · " + account.handle;
@@ -386,6 +639,9 @@ function initialize() {
   }
   renderBranding();
   renderChecklist();
+  renderPrincipleLibrary();
+  renderGrowthReview();
+  renderRoleMix();
 }
 function metricCell(label, ratio, sample, className) {
   const cell = make("td",className);
@@ -421,10 +677,10 @@ function updateComparison() {
     row.toggleAttribute("data-active",selected === name);
     const header = make("th");
     header.scope = "row";
-    if (cases.length) {
+    if (cases.length || metric) {
       const button = chip(name,"category",name);
       button.className = "category-button";
-      button.setAttribute("aria-controls","posts-section");
+      button.setAttribute("aria-controls","repeat-evidence posts-section");
       button.setAttribute("aria-pressed",String(selected === name));
       header.append(button);
     } else {
@@ -444,6 +700,7 @@ function updateComparison() {
     table.append(row);
     if (name === focusedCategory) header.firstElementChild?.focus({preventScroll:true});
   }
+  renderRepeatEvidence($("#repeat-evidence"),selected,metric,posts);
   const examplesLink = $("#filtered-examples");
   examplesLink.hidden = !selected || !cases.some(post => post.category === selected);
   examplesLink.textContent = selected + " 글 사례 보기";

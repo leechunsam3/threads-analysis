@@ -50,6 +50,48 @@ def check_metrics(values, names):
         raise ValueError("반응 수치는 지원되는 지표 이름과 0 이상의 정수로 입력해 주세요.")
 
 
+def post_code(url):
+    return urlsplit(url).path.rstrip("/").split("/")[-1]
+
+
+def validate_growth(review, post_ids, handle, checklist):
+    if not isinstance(review, dict):
+        raise ValueError("growthReview에는 운영 방향과 실험을 담은 객체가 필요합니다.")
+    for field in ("decisions", "sources"):
+        if not isinstance(review.get(field, []), list):
+            raise ValueError(f"growthReview.{field}는 배열이어야 합니다.")
+    for decision in review.get("decisions", []):
+        strings(decision, ("kind", "title", "observation", "action", "metric"))
+        if decision["kind"] not in {"keep", "change", "test"}:
+            raise ValueError("운영 방향은 keep, change, test 중 하나여야 합니다.")
+        evidence = decision.get("evidence")
+        if not isinstance(evidence, list) or not evidence:
+            raise ValueError("계정 운영 방향에는 분석 대상 원글 근거가 필요합니다.")
+        for item in evidence:
+            strings(item, ("title", "url"))
+            item["url"] = threads_link(item["url"], handle, post=True)
+            # Threads permalinks have both .net and .com forms.
+            if post_code(item["url"]) not in post_ids:
+                raise ValueError(f"분석 대상에 없는 근거 글입니다. {item['url']}")
+    if "experiment" in review:
+        strings(review["experiment"], ("question", "hold", "change", "measure", "decision"))
+    indexed = {}
+    for source in review.get("sources", []):
+        strings(source, ("title", "principle", "url"))
+        source["url"] = threads_link(source["url"], "@billy___ssam", post=True)
+        indexed[post_code(source["url"])] = source["url"]
+    for item in [*checklist, *review.get("decisions", [])]:
+        if "sourceUrls" not in item:
+            continue
+        urls = item["sourceUrls"]
+        if not isinstance(urls, list):
+            raise ValueError("sourceUrls에는 연결할 빌리쌤 원글 주소 배열이 필요합니다.")
+        codes = [post_code(threads_link(url, "@billy___ssam", post=True)) for url in urls]
+        if any(code not in indexed for code in codes):
+            raise ValueError("체크리스트와 운영 방향의 원칙 출처를 growthReview.sources에 포함해 주세요.")
+        item["sourceUrls"] = [indexed[code] for code in dict.fromkeys(codes)]
+
+
 def validate(data):
     account = data["account"]
     strings(account, ("handle", "profile", "period", "observed", "headline"))
@@ -64,13 +106,18 @@ def validate(data):
     if not posts:
         raise ValueError("확인한 원글이 한 편 이상 필요합니다.")
     by_url = {}
+    post_ids = set()
     for post in posts:
         strings(post, ("title", "date", "category", "url"))
         post["date"] = date.fromisoformat(post["date"]).isoformat()
         post["url"] = threads_link(post["url"], handle, post=True)
-        if post["url"] in by_url:
+        post_id = post_code(post["url"])
+        if post_id in post_ids:
             raise ValueError(f"같은 원글이 두 번 들어 있습니다. {post['url']}")
+        post_ids.add(post_id)
         by_url[post["url"]] = post
+        if "role" in post and post["role"] not in {"info", "empathy", "invite", "identity", "humor"}:
+            raise ValueError("글의 역할은 info, empathy, invite, identity, humor 중 하나입니다.")
         check_metrics(post.get("metrics", {}), DASHBOARD_METRICS)
         check_metrics(post.get("publicMetrics", {}), PUBLIC_METRICS)
         if not account.get("privateReport", False):
@@ -137,15 +184,18 @@ def validate(data):
             strings(post, ("title", "date", "category", "url"))
             post["date"] = date.fromisoformat(post["date"]).isoformat()
             post["url"] = threads_link(post["url"], handle, post=True)
-            if post["url"] in seen:
+            post_id = post_code(post["url"])
+            if post_id in seen:
                 raise ValueError(f"최신 원글 목록에 중복된 글이 있습니다. {post['url']}")
-            seen.add(post["url"])
+            seen.add(post_id)
             named_metrics = DASHBOARD_METRICS if account.get("privateReport") else PUBLIC_METRICS
             if any(
                 key not in named_metrics or not isinstance(value, str) or not value.strip()
                 for key, value in post.get("observedMetrics", {}).items()
             ):
                 raise ValueError("최신 글 관찰값은 확인한 화면 표시를 문자열로 적어 주세요.")
+    if "growthReview" in account:
+        validate_growth(account["growthReview"], post_ids, handle, account.get("principles", {}).get("items", []))
     categories = {post["category"] for post in posts}
     type_map = account.get("typeMap", {})
     if not isinstance(type_map, dict) or any(
@@ -161,7 +211,8 @@ def validate(data):
 
 def render_html(data):
     account = {key: value for key, value in data["account"].items() if key not in {"recent", "typeMap"}}
-    dashboard_data = {"account": account, "posts": data["posts"]}
+    library = json.loads((ASSETS.parent / "references" / "field-guide.json").read_text(encoding="utf-8"))
+    dashboard_data = {"account": account, "posts": data["posts"], "fieldGuide": library}
     encoded = json.dumps(dashboard_data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = (ASSETS / "dashboard.html").read_text(encoding="utf-8")
     css_files = ("spotify-design.css", "report-base.css")
@@ -169,6 +220,7 @@ def render_html(data):
     icon = base64.b64encode((ASSETS / "threads-icon.svg").read_bytes()).decode("ascii")
     return (template.replace("__REPORT_DESIGN_CSS__", css)
             .replace("__THREADS_ICON__", "data:image/svg+xml;base64," + icon)
+            .replace("__REPEAT_EVIDENCE_JS__", (ASSETS / "repeat-evidence.js").read_text(encoding="utf-8"))
             .replace("__DASHBOARD_DATA__", encoded))
 
 
