@@ -102,5 +102,21 @@
     "tryNext": "익숙한 형식은 한 회 더 유지하고 독자가 가져갈 팁이나 장면 하나를 보태요. 기존 코너를 알아본 답글과 새로 나온 질문을 살펴봐요.",
     "title": "아침 인사 코너가 맡은 역할",
     "url": "https://www.threads.com/@billy___ssam/post/DWSnXgLmCv1"
+  },
+  {
+    "id": "judgment-update",
+    "concern": "후기가 특징을 나열하는 데서 끝나요",
+    "look": "현장에 가기 전 우선순위, 눈으로 확인한 장면, 다녀와서 바꾼 기준이 본문에 있는지 찾아봐요.",
+    "tryNext": "실제로 생각이 바뀐 장면을 한 개만 골라, 지금 같은 결정을 한다면 어떤 기준을 먼저 볼지 적어요.",
+    "title": "결론에 이른 과정",
+    "url": "https://www.threads.com/@billy___ssam/post/DgztHTGmPzv"
+  },
+  {
+    "id": "scope-of-claim",
+    "concern": "숫자는 구체적인데 어디까지 믿어야 할지 모르겠어요",
+    "look": "수치 바로 옆에 관찰 시점과 비교 기준이 있나요? 확인한 범위보다 큰 결론으로 뛰어넘는 문장도 찾아봐요.",
+    "tryNext": "‘어떤 자료에서 확인한 사실인지’와 ‘그걸 보고 내가 어떤 판단을 했는지’를 두 문장으로 나눠요.",
+    "title": "근거와 적용 범위",
+    "url": "https://www.threads.com/@billy___ssam/post/DgztIaamKWM"
   }
 ]

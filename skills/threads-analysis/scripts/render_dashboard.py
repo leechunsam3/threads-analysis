@@ -19,14 +19,16 @@ ACCOUNT_TYPES = {
     "story": "경험형",
     "conversation": "대화형",
 }
+POST_ROLES = {"info", "empathy", "invite", "identity", "humor"}
 CHECK_STATUSES = {"excellent", "fair", "weak", "unverified", "met", "improve"}
 
 
-def threads_link(value, expected_handle, *, post=False):
+def threads_link(value, expected_handle, *, post=False, demo=False):
     url = urlsplit(value)
-    if url.scheme != "https" or url.netloc.lower() not in {
+    domains = {"example.com"} if demo and expected_handle == "@weeknight.demo" else {
         "threads.com", "www.threads.com", "threads.net", "www.threads.net"
-    }:
+    }
+    if url.scheme != "https" or url.netloc.lower() not in domains:
         raise ValueError(f"Threads HTTPS 주소가 필요합니다. {value}")
     parts = url.path.strip("/").split("/")
     required = 3 if post else 1
@@ -54,7 +56,7 @@ def post_code(url):
     return urlsplit(url).path.rstrip("/").split("/")[-1]
 
 
-def validate_growth(review, post_ids, handle, checklist):
+def validate_growth(review, post_ids, handle, checklist, demo=False):
     if not isinstance(review, dict):
         raise ValueError("growthReview에는 운영 방향과 실험을 담은 객체가 필요합니다.")
     for field in ("decisions", "sources"):
@@ -69,7 +71,7 @@ def validate_growth(review, post_ids, handle, checklist):
             raise ValueError("계정 운영 방향에는 분석 대상 원글 근거가 필요합니다.")
         for item in evidence:
             strings(item, ("title", "url"))
-            item["url"] = threads_link(item["url"], handle, post=True)
+            item["url"] = threads_link(item["url"], handle, post=True, demo=demo)
             # Threads permalinks have both .net and .com forms.
             if post_code(item["url"]) not in post_ids:
                 raise ValueError(f"분석 대상에 없는 근거 글입니다. {item['url']}")
@@ -96,7 +98,10 @@ def validate(data):
     account = data["account"]
     strings(account, ("handle", "profile", "period", "observed", "headline"))
     handle = account["handle"]
-    account["profile"] = threads_link(account["profile"], handle)
+    demo = account.get("demo", False)
+    if type(demo) is not bool or (demo and handle != "@weeknight.demo"):
+        raise ValueError("demo는 동봉한 가상 계정에만 사용할 수 있습니다.")
+    account["profile"] = threads_link(account["profile"], handle, demo=demo)
     if type(account.get("privateReport", False)) is not bool:
         raise ValueError("privateReport는 true 또는 false로 표시해 주세요.")
     if not account.get("method") or not all(isinstance(line, str) and line.strip() for line in account["method"]):
@@ -110,13 +115,13 @@ def validate(data):
     for post in posts:
         strings(post, ("title", "date", "category", "url"))
         post["date"] = date.fromisoformat(post["date"]).isoformat()
-        post["url"] = threads_link(post["url"], handle, post=True)
+        post["url"] = threads_link(post["url"], handle, post=True, demo=demo)
         post_id = post_code(post["url"])
         if post_id in post_ids:
             raise ValueError(f"같은 원글이 두 번 들어 있습니다. {post['url']}")
         post_ids.add(post_id)
         by_url[post["url"]] = post
-        if "role" in post and post["role"] not in {"info", "empathy", "invite", "identity", "humor"}:
+        if "role" in post and post["role"] not in POST_ROLES:
             raise ValueError("글의 역할은 info, empathy, invite, identity, humor 중 하나입니다.")
         check_metrics(post.get("metrics", {}), DASHBOARD_METRICS)
         check_metrics(post.get("publicMetrics", {}), PUBLIC_METRICS)
@@ -135,14 +140,14 @@ def validate(data):
         strings(item, ("label", "insight"))
         for example in item.get("examples", []):
             strings(example, ("label", "url"))
-            example["url"] = threads_link(example["url"], handle, post=True)
+            example["url"] = threads_link(example["url"], handle, post=True, demo=demo)
     if "perception" in account:
         perception = account["perception"]
         strings(perception, ("headline", "insight", "feedback"))
         if "example" in perception:
             example = perception["example"]
             strings(example, ("label", "url"))
-            example["url"] = threads_link(example["url"], handle, post=True)
+            example["url"] = threads_link(example["url"], handle, post=True, demo=demo)
     if "direction" in account:
         direction = account["direction"]
         strings(direction, ("verdict", "assessment", "measure"))
@@ -152,6 +157,10 @@ def validate(data):
             strings(group, ("label",))
             if type(group["count"]) is not int or group["count"] < 1:
                 raise ValueError("발행 계획의 글 수는 양의 정수여야 합니다.")
+    if "billyReview" in account:
+        if "principles" in account:
+            raise ValueError("원칙은 principles 한 곳에 담아 주세요.")
+        account["principles"] = account.pop("billyReview")
     if "principles" in account:
         review = account["principles"]
         strings(review, ("scope",))
@@ -173,7 +182,7 @@ def validate(data):
                     example = side["example"]
                     strings(example, ("label", "url"))
                     strings(example, tuple(key for key in ("context", "quote") if key in example))
-                    example["url"] = threads_link(example["url"], handle, post=True)
+                    example["url"] = threads_link(example["url"], handle, post=True, demo=demo)
     if "recent" in account:
         recent = account["recent"]
         strings(recent, ("observed",))
@@ -183,7 +192,7 @@ def validate(data):
         for post in recent["posts"]:
             strings(post, ("title", "date", "category", "url"))
             post["date"] = date.fromisoformat(post["date"]).isoformat()
-            post["url"] = threads_link(post["url"], handle, post=True)
+            post["url"] = threads_link(post["url"], handle, post=True, demo=demo)
             post_id = post_code(post["url"])
             if post_id in seen:
                 raise ValueError(f"최신 원글 목록에 중복된 글이 있습니다. {post['url']}")
@@ -195,7 +204,7 @@ def validate(data):
             ):
                 raise ValueError("최신 글 관찰값은 확인한 화면 표시를 문자열로 적어 주세요.")
     if "growthReview" in account:
-        validate_growth(account["growthReview"], post_ids, handle, account.get("principles", {}).get("items", []))
+        validate_growth(account["growthReview"], post_ids, handle, account.get("principles", {}).get("items", []), demo=demo)
     categories = {post["category"] for post in posts}
     type_map = account.get("typeMap", {})
     if not isinstance(type_map, dict) or any(
@@ -215,10 +224,12 @@ def render_html(data):
     dashboard_data = {"account": account, "posts": data["posts"], "fieldGuide": library}
     encoded = json.dumps(dashboard_data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = (ASSETS / "dashboard.html").read_text(encoding="utf-8")
-    css_files = ("spotify-design.css", "report-base.css")
-    css = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in css_files)
     icon = base64.b64encode((ASSETS / "threads-icon.svg").read_bytes()).decode("ascii")
-    return (template.replace("__REPORT_DESIGN_CSS__", css)
+    def asset(name):
+        return (ASSETS / name).read_text(encoding="utf-8")
+    return (template.replace("__DASHBOARD_STYLE__", asset("dashboard.css"))
+            .replace("__SCULPTURE_JS__", asset("sculpture.js"))
+            .replace("__DASHBOARD_JS__", asset("dashboard.js"))
             .replace("__THREADS_ICON__", "data:image/svg+xml;base64," + icon)
             .replace("__REPEAT_EVIDENCE_JS__", (ASSETS / "repeat-evidence.js").read_text(encoding="utf-8"))
             .replace("__DASHBOARD_DATA__", encoded))

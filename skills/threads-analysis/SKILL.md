@@ -1,6 +1,6 @@
 ---
 name: threads-analysis
-description: Analyze a Threads profile or locally supplied post dataset and render a Spotify-inspired offline HTML report and a character-led share card. Use for creator positioning, post-type mix and performance, writing principles, and a concrete writing experiment.
+description: Analyze a Threads profile or locally supplied post dataset and render an interactive offline HTML report and a character-led share card. Use for creator positioning, post-type mix and performance, writing principles, and a concrete writing experiment.
 ---
 
 # Threads 계정 분석
@@ -29,3 +29,11 @@ python3 scripts/render_share_card.py /path/to/share.json /path/to/threads-share-
 ## 꾸준히 발행한 계정의 운영 진단
 
 팔로워 1천 명 이상이거나 비교할 원글이 쌓인 계정은 [빌리쌤 공개 글에서 찾은 운영 원칙](references/billy-field-guide.md)과 [운영 판단 가이드](references/growth-review.md)를 사용한다. 질문에 맞는 원칙을 고르고, 본인의 원글과 반례를 연결해 `account.growthReview`를 채운다. 실제로 받은 반응, 운영자의 해석, 다음 실험을 구분한다. 본문을 읽은 글에는 소재 분류와 별도로 글의 주된 역할(post.role)을 붙여 정보·공감·참여·소개·재미 중 무엇을 자주 제공하는지도 점검한다. 팔로워 수를 알 수 없어도 확보한 글 범위에서 진행할 수 있다.
+
+## 비교 화면 검증
+
+공개 패키지의 가상 계정 데이터는 입력 구조를 확인할 때만 쓴다. 실계정 결과는 새 JSON에서 생성하고 `account.demo`를 넣지 않는다. 조회와 같은 반응 지표를 함께 확인한 글 두 편 이상이 있으면 ‘두 글 비교’가 표시된다. 지표 전환, 유형 선택 해제, 두 제목 변경, 근거와 원문 연결을 확인한다. 자동으로 고른 두 글에서 인과나 독자 의도를 단정하지 않는다. 실제로 확인한 기간과 공개 가능한 파일을 구분해서 전달한다.
+
+## 체크리스트 보강
+
+브랜딩 아래에 원칙 체크리스트와 글 유형 분포를 함께 배치한다. 기존 10개 항목에 **판단이 바뀐 과정**과 **근거와 적용 범위**를 더한다. 경험을 통해 판단이 달라진 글과 숫자·주장을 제시한 글에서 해당 기준을 살핀다. 자료가 부족하면 평가를 보류한다. 두 항목 모두 원글의 상황, 강점과 보완점, 다음 시도, 빌리쌤 원문을 연결한다. [원문 가이드](references/billy-field-guide.md)
