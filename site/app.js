@@ -27,9 +27,24 @@ function threadURL(value, handle, post = false) {
 
 function readProfile() {
   const text = $("profile").value.trim();
-  if (!text) return "내가 채팅에 알려주는 Threads 계정";
+  if (!text) throw new Error("계정 이름이나 Threads 프로필 주소를 입력해 주세요.");
   if (/^@?[a-z\d._]+$/i.test(text)) return threadURL("https://www.threads.com/@" + text.replace(/^@/,""));
   return threadURL(text.replace(/^(www\.)?threads\.(com|net)\//i,"https://$&"));
+}
+
+function requireProfile() {
+  const field = $("profile");
+  try {
+    const profile = readProfile();
+    field.removeAttribute("aria-invalid");
+    status("profile-status","");
+    return profile;
+  } catch {
+    field.setAttribute("aria-invalid","true");
+    status("profile-status","계정 이름이나 Threads 프로필 주소를 입력해 주세요.",true);
+    field.focus();
+    return null;
+  }
 }
 
 function latestThirtyDays(now = new Date()) {
@@ -61,6 +76,7 @@ async function copy(text, success, field = $("manual")) {
 }
 
 function resetPrompt() {
+  $("profile").removeAttribute("aria-invalid");
   $("copy").parentElement.classList.remove("copied");
   $("copy").querySelector("span").textContent="프롬프트 복사";
   $("manual").hidden=true;
@@ -94,15 +110,9 @@ for (const provider of document.querySelectorAll("[name=ai]")) {
 }
 
 $("copy").onclick = async () => {
-  status("profile-status","");
-  let text;
-  try {
-    text = prompt.replace("{{PROFILE}}",() => readProfile()).replaceAll("{{PERIOD}}",latestThirtyDays());
-  } catch {
-    status("profile-status","@계정 이름이나 Threads 프로필 주소를 입력해 주세요.",true);
-    $("profile").focus();
-    return;
-  }
+  const profile = requireProfile();
+  if (!profile) return;
+  const text = prompt.replace("{{PROFILE}}",() => profile).replaceAll("{{PERIOD}}",latestThirtyDays());
   const feedback = await copy(text,"");
   status("copy-status",feedback);
   if (!feedback) {
@@ -111,6 +121,9 @@ $("copy").onclick = async () => {
     scene.flash();
   }
 };
+$("ai-link").addEventListener("click",event => {
+  if (!requireProfile()) event.preventDefault();
+});
 
 function parse(text) {
   const trimmed = text.trim().replace(/^\uFEFF/,"");
@@ -293,6 +306,7 @@ $("back").onclick = () => {
 };
 
 function renderAnswer() {
+  if (!requireProfile()) return;
   $("repair").hidden = true;
   $("repair-manual").hidden = true;
   status("answer-status","");

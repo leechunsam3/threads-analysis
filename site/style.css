@@ -118,8 +118,9 @@ fieldset::before {
 .at { font:bold 18px system-ui; color:#c6c2cf }
 #profile { flex:1; height:44px; outline:none; font-size:16px }
 input::placeholder,textarea::placeholder { color:#a39eaf; opacity:1; font-size:14px; letter-spacing:-.025em }
-.optional { color:#a5a0b2; font-size:12px; font-weight:600 }
-.profile-field:has(input:not(:placeholder-shown)) .optional { visibility:hidden }
+.required-label { color:var(--tint); font-size:12px; font-weight:650 }
+.profile-field:has(input:not(:placeholder-shown)) .required-label { visibility:hidden }
+.profile-field:has(input[aria-invalid=true]) { border-color:#ffadac }
 .profile-field:focus-within,.answer-field:focus-within { border-color:var(--tint); background:#201e28 }
 .actions { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; margin-top:var(--space) }
 .primary,#ai-link {

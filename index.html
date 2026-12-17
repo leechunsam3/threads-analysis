@@ -127,8 +127,9 @@ fieldset::before {
 .at { font:bold 18px system-ui; color:#c6c2cf }
 #profile { flex:1; height:44px; outline:none; font-size:16px }
 input::placeholder,textarea::placeholder { color:#a39eaf; opacity:1; font-size:14px; letter-spacing:-.025em }
-.optional { color:#a5a0b2; font-size:12px; font-weight:600 }
-.profile-field:has(input:not(:placeholder-shown)) .optional { visibility:hidden }
+.required-label { color:var(--tint); font-size:12px; font-weight:650 }
+.profile-field:has(input:not(:placeholder-shown)) .required-label { visibility:hidden }
+.profile-field:has(input[aria-invalid=true]) { border-color:#ffadac }
 .profile-field:focus-within,.answer-field:focus-within { border-color:var(--tint); background:#201e28 }
 .actions { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; margin-top:var(--space) }
 .primary,#ai-link {
@@ -279,8 +280,8 @@ iframe { width:100%; min-height:0; border:0; flex:1; background:white }
      <label class="profile-field">
       <span class="at" aria-hidden="true">@</span>
       <span class="sr">Threads 계정 이름 또는 프로필 주소</span>
-      <input id="profile" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 주소" aria-describedby="profile-status">
-      <span class="optional">선택</span>
+      <input id="profile" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 주소" aria-describedby="profile-status">
+      <span class="required-label" aria-hidden="true">필수</span>
      </label>
      <p id="profile-status" class="feedback" role="status"></p>
      <div class="actions">
@@ -322,7 +323,7 @@ iframe { width:100%; min-height:0; border:0; flex:1; background:white }
  <dialog id="guide" aria-labelledby="guide-title">
   <header><h2 id="guide-title">리포트 만드는 법</h2><button id="dismiss" aria-label="닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <ol>
-   <li>AI를 고르고 <strong>프롬프트 복사</strong>를 눌러요. 계정 이름을 넣으면 주소도 함께 복사돼요.</li>
+   <li>Threads 계정 이름이나 프로필 주소를 입력해요. AI를 고르고 <strong>프롬프트 복사</strong>를 눌러요.</li>
    <li><strong id="guide-ai">ChatGPT 열기</strong>를 눌러 새 채팅에 붙여넣어요. AI가 읽을 수 있는 공개 글부터 확인해요.</li>
    <li>AI가 준 결과를 이 페이지에 붙여넣고 <strong>화살표</strong>를 눌러요. 리포트는 HTML 파일로 저장할 수 있어요.</li>
   </ol>
@@ -901,9 +902,24 @@ function threadURL(value, handle, post = false) {
 
 function readProfile() {
   const text = $("profile").value.trim();
-  if (!text) return "내가 채팅에 알려주는 Threads 계정";
+  if (!text) throw new Error("계정 이름이나 Threads 프로필 주소를 입력해 주세요.");
   if (/^@?[a-z\d._]+$/i.test(text)) return threadURL("https://www.threads.com/@" + text.replace(/^@/,""));
   return threadURL(text.replace(/^(www\.)?threads\.(com|net)\//i,"https://$&"));
+}
+
+function requireProfile() {
+  const field = $("profile");
+  try {
+    const profile = readProfile();
+    field.removeAttribute("aria-invalid");
+    status("profile-status","");
+    return profile;
+  } catch {
+    field.setAttribute("aria-invalid","true");
+    status("profile-status","계정 이름이나 Threads 프로필 주소를 입력해 주세요.",true);
+    field.focus();
+    return null;
+  }
 }
 
 function latestThirtyDays(now = new Date()) {
@@ -935,6 +951,7 @@ async function copy(text, success, field = $("manual")) {
 }
 
 function resetPrompt() {
+  $("profile").removeAttribute("aria-invalid");
   $("copy").parentElement.classList.remove("copied");
   $("copy").querySelector("span").textContent="프롬프트 복사";
   $("manual").hidden=true;
@@ -968,15 +985,9 @@ for (const provider of document.querySelectorAll("[name=ai]")) {
 }
 
 $("copy").onclick = async () => {
-  status("profile-status","");
-  let text;
-  try {
-    text = prompt.replace("{{PROFILE}}",() => readProfile()).replaceAll("{{PERIOD}}",latestThirtyDays());
-  } catch {
-    status("profile-status","@계정 이름이나 Threads 프로필 주소를 입력해 주세요.",true);
-    $("profile").focus();
-    return;
-  }
+  const profile = requireProfile();
+  if (!profile) return;
+  const text = prompt.replace("{{PROFILE}}",() => profile).replaceAll("{{PERIOD}}",latestThirtyDays());
   const feedback = await copy(text,"");
   status("copy-status",feedback);
   if (!feedback) {
@@ -985,6 +996,9 @@ $("copy").onclick = async () => {
     scene.flash();
   }
 };
+$("ai-link").addEventListener("click",event => {
+  if (!requireProfile()) event.preventDefault();
+});
 
 function parse(text) {
   const trimmed = text.trim().replace(/^\uFEFF/,"");
@@ -1167,6 +1181,7 @@ $("back").onclick = () => {
 };
 
 function renderAnswer() {
+  if (!requireProfile()) return;
   $("repair").hidden = true;
   $("repair-manual").hidden = true;
   status("answer-status","");
