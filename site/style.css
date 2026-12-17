@@ -174,7 +174,7 @@ footer button { color:#e1dce8; font-weight:650 }
 .source-help { border-top:1px solid var(--hair); padding-top:13px; color:#ddd9e7; font-size:14px; line-height:1.65 }
 .source-help h3 { margin:0 0 4px; color:var(--paper); font-size:15px }
 #copy-source-guide { color:#ffcbad; padding-bottom:0; min-height:40px }
-#understood { width:100%; margin-top:20px }
+#understood { width:100%; min-height:48px; padding:10px 16px; margin-top:20px }
 #saved-report { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:center; padding:14px 16px; border:1px solid var(--hair); border-radius:15px; background:#191820 }
 .saved-summary { display:grid; gap:3px; overflow:hidden; font-size:14px }
 #saved-account { color:var(--soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
