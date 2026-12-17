@@ -20,9 +20,15 @@ assert not example["account"].get("demo")
 assert all(not {"follows","visits"} & post.get("metrics", {}).keys() for post in example["posts"])
 
 report = dashboard.render_html(demo)
-report, print_buttons = re.subn(r'<button[^>]*id="print"[^>]*>.*?</button>',
-    '<button type="button" id="portal-back">← 시작 화면</button>', report)
+report, print_buttons = re.subn(r'<button[^>]*id="print"[^>]*>.*?</button>', '', report)
 assert print_buttons == 1
+back_button = """<button type="button" id="portal-back">
+  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  시작 화면
+ </button>"""
+report = report.replace('<nav aria-label="리포트 목차"', back_button + '\n <nav aria-label="리포트 목차"', 1)
+assert report.count('id="portal-back"') == 1
 report, print_handlers = re.subn(r'^\s*\$\("#print"\)\.onclick=\(\)=>window\.print\(\);', '', report, flags=re.M)
 assert print_handlers == 1
 report = report.replace('aria-label="실험 계획 닫기" autofocus', 'aria-label="실험 계획 닫기"')

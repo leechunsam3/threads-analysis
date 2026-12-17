@@ -1,11 +1,41 @@
-#portal-back { width:auto; gap:5px; white-space:nowrap; padding-inline:9px }
-.portal-notice { color:var(--muted); font-size:14px }
-@media(max-width:540px) {
-  #portal-back { font-size:12px; padding-inline:7px; min-height:34px }
-  #overview .tools { gap:6px }
+#portal-back {
+  display:flex; align-items:center; gap:10px; min-height:44px;
+  margin-top:22px; padding:0 16px; border-radius:10px;
+  color:var(--body); font-size:15px; font-weight:700; white-space:nowrap;
 }
-@media(max-width:415px) {
-  #overview { flex-wrap:wrap; gap:7px; padding-bottom:2px }
-  #overview .tools { margin-left:auto; flex-wrap:wrap }
-  #period { margin-right:0 }
+#portal-back:hover { color:var(--main); background:var(--wash) }
+#toc { margin-top:6px }
+#owner { min-width:0 }
+#owner a { overflow-wrap:anywhere }
+#period { text-align:right }
+.portal-notice { color:var(--muted); font-size:14px }
+@media(max-width:1050px) {
+  #rail { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0; padding:3px 0 0 }
+  #rail .home { display:none }
+  #portal-back { margin:0 0 0 8px; padding:0 8px 0 4px; gap:3px }
+  #owner.inline {
+    grid-area:1 / 2; justify-self:end; position:static; max-width:100%;
+    padding:0 18px 0 8px;
+  }
+  #owner.inline a {
+    display:block; line-height:44px; overflow:hidden; white-space:nowrap;
+    text-overflow:ellipsis;
+  }
+  #rail nav { grid-column:1 / -1; margin:0; padding-inline:10px; min-width:0 }
+  #rail nav a { min-height:44px }
+  #theme { width:44px; height:44px; flex:none; border:0; background:transparent }
+  #theme:hover { background:var(--track) }
+  #overview { flex-wrap:nowrap; padding-block:6px 0; margin-bottom:-6px }
+  #overview .tools { margin-right:-8px; gap:4px; min-width:0 }
+  #period { margin:0 }
+  #overview>.row:first-child { flex:none }
+  #grades button { min-height:40px }
+}
+@media(max-width:540px) {
+  #period { font-size:12px; color:var(--muted) }
+  .cover-acts a { min-height:40px }
+}
+@media(max-width:374px) {
+  #overview>.row:first-child { align-items:flex-start; flex-direction:column; gap:2px }
+  #overview { padding-top:10px; margin-bottom:-2px }
 }

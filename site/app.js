@@ -30,21 +30,27 @@ function threadURL(value, handle, post = false) {
 
 function readProfile() {
   const text = $("profile").value.trim();
-  if (!text) throw new Error("계정 이름이나 Threads 프로필 주소를 입력해 주세요.");
-  if (/^@?[a-z\d._]+$/i.test(text)) return threadURL("https://www.threads.com/@" + text.replace(/^@/,""));
-  return threadURL(text.replace(/^(www\.)?threads\.(com|net)\//i,"https://$&"));
+  if (/^@?[a-z\d._]+$/i.test(text)) {
+    return {profile:threadURL("https://www.threads.com/@" + text.replace(/^@/,""))};
+  }
+  const url = new URL(text.replace(/^(www\.)?threads\.(com|net)\//i,"https://$&"));
+  if (url.pathname.includes("/post/")) {
+    const post = threadURL(url.href, null, true);
+    return {profile:post.split("/post/")[0], post};
+  }
+  return {profile:threadURL(url.href)};
 }
 
 function requireProfile() {
   const field = $("profile");
   try {
-    const profile = readProfile();
+    const source = readProfile();
     field.removeAttribute("aria-invalid");
     status("profile-status","");
-    return profile;
+    return source;
   } catch {
     field.setAttribute("aria-invalid","true");
-    status("profile-status","계정 이름이나 Threads 프로필 주소를 입력해 주세요.",true);
+    status("profile-status","계정 이름을 입력하거나 @아이디가 보이는 Threads 링크를 붙여넣어요.",true);
     field.focus();
     return null;
   }
@@ -113,9 +119,10 @@ for (const provider of document.querySelectorAll("[name=ai]")) {
 }
 
 $("copy").onclick = async () => {
-  const profile = requireProfile();
-  if (!profile) return;
-  const text = prompt.replace("{{PROFILE}}",() => profile).replaceAll("{{PERIOD}}",latestThirtyDays());
+  const source = requireProfile();
+  if (!source) return;
+  const postHint = source.post ? "\n먼저 이 글의 날짜와 본문을 확인하고 분석 기간에 포함되면 참고해요. " + source.post : "";
+  const text = prompt.replace("{{PROFILE}}",source.profile).replaceAll("{{PERIOD}}",latestThirtyDays()) + postHint;
   const feedback = await copy(text,"");
   status("copy-status",feedback);
   if (!feedback) {

@@ -116,10 +116,10 @@ fieldset::before {
 }
 .profile-field { min-height:var(--strip); padding:0 16px; margin-top:var(--space); cursor:text }
 .at { font:bold 18px system-ui; color:#c6c2cf }
+.profile-field:has(input:not(:placeholder-shown)) :is(.at,.required-label) { display:none }
 #profile { flex:1; height:44px; outline:none; font-size:16px }
 input::placeholder,textarea::placeholder { color:#a39eaf; opacity:1; font-size:14px; letter-spacing:-.025em }
 .required-label { color:var(--tint); font-size:12px; font-weight:650 }
-.profile-field:has(input:not(:placeholder-shown)) .required-label { visibility:hidden }
 .profile-field:has(input[aria-invalid=true]) { border-color:#ffadac }
 .profile-field:focus-within,.answer-field:focus-within { border-color:var(--tint); background:#201e28 }
 .actions { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; margin-top:var(--space) }
@@ -179,7 +179,8 @@ footer button { color:#e1dce8; font-weight:650 }
 .saved-summary { display:grid; gap:3px; overflow:hidden; font-size:14px }
 #saved-account { color:var(--soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 #resume { min-height:44px; padding-inline:13px; border-radius:12px; font-size:14px }
-#new-report { justify-self:start; color:var(--soft); grid-column:1/-1; min-height:40px; padding:5px 0 }
+#new-report { justify-self:end; color:var(--soft); min-height:44px; padding:5px 0 }
+#new-report:not([hidden]) + #resume { grid-column:1/-1 }
 #saved-report:not([hidden]) + #prepare-report:not([hidden]) { margin-top:16px }
 #result { height:100vh; height:100dvh; display:flex; flex-direction:column; background:#14121c }
 iframe { width:100%; min-height:0; border:0; flex:1; background:white }

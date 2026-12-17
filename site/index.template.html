@@ -29,8 +29,8 @@
    <div class="flow">
     <section id="saved-report" hidden aria-label="저장한 리포트">
      <div class="saved-summary"><strong>저장한 리포트</strong><span id="saved-account"></span></div>
-     <button id="resume" type="button" class="primary">내 리포트 열기</button>
      <button id="new-report" type="button" class="text-link">새로 분석</button>
+     <button id="resume" type="button" class="primary">내 리포트 열기</button>
     </section>
     <div id="prepare-report">
     <section aria-label="프롬프트 보내기">
@@ -50,8 +50,8 @@
      </fieldset>
      <label class="profile-field">
       <span class="at" aria-hidden="true">@</span>
-      <span class="sr">Threads 계정 이름 또는 프로필 주소</span>
-      <input id="profile" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 주소" aria-describedby="profile-status">
+      <span class="sr">Threads 계정 이름, 프로필 주소 또는 원글 링크</span>
+      <input id="profile" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 Threads 링크" aria-describedby="profile-status">
       <span class="required-label" aria-hidden="true">필수</span>
      </label>
      <p id="profile-status" class="feedback" role="status"></p>
@@ -75,7 +75,7 @@
       <input type="file" class="sr" id="file" accept=".json,.txt,text/plain,application/json">
      </div>
      <div class="answer-field">
-      <textarea id="answer" rows="2" placeholder="받은 답변을 통째로 붙여넣으세요" spellcheck="false" aria-describedby="answer-status"></textarea>
+      <textarea id="answer" rows="2" placeholder="답변 전체를 붙여넣으세요" spellcheck="false" aria-describedby="answer-status"></textarea>
       <button id="render" type="button" aria-label="내 리포트 보기" title="내 리포트 보기">
        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       </button>
@@ -95,7 +95,7 @@
  <dialog id="guide" aria-labelledby="guide-title">
   <header><h2 id="guide-title">리포트 만드는 법</h2><button id="dismiss" aria-label="닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <ol>
-   <li>Threads 계정 이름이나 프로필 주소를 입력해요. AI를 고르고 <strong>프롬프트 복사</strong>를 눌러요.</li>
+   <li>계정 이름을 입력하거나 내 프로필 또는 원글 링크를 붙여넣어요. AI를 고르고 <strong>프롬프트 복사</strong>를 눌러요.</li>
    <li><strong id="guide-ai">ChatGPT 열기</strong>를 눌러 새 채팅에 붙여넣어요. AI가 읽을 수 있는 공개 글부터 확인해요.</li>
    <li>AI가 준 결과를 이 페이지에 붙여넣고 <strong>화살표</strong>를 눌러요. 리포트는 이 브라우저에 저장돼요.</li>
   </ol>
