@@ -1,0 +1,327 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const {report: template, demo, prompt} = JSON.parse($("portal-data").textContent);
+const marker = /(<script id="dataset" type="application\/json">)([\s\S]*?)(<\/script>)/;
+const reportSource = JSON.parse(template.match(marker)[2]);
+const threadHosts = new Set(["threads.com","www.threads.com","threads.net","www.threads.net"]);
+const allowedMetrics = new Set(["views","likes","replies","reposts","quotes","shares","follows","visits"]);
+const aiLinks = {ChatGPT:"https://chatgpt.com/",Claude:"https://claude.ai/new",Gemini:"https://gemini.google.com/app"};
+const scene = mountIntro();
+let reportUrl = "";
+let repairText = "";
+let lastButton;
+let lastPosition = 0;
+
+function threadURL(value, handle, post = false) {
+  const url = new URL(value);
+  if (url.protocol !== "https:" || !threadHosts.has(url.hostname) || url.port || url.username || url.password) {
+    throw new Error("Threads HTTPS 주소를 확인해 주세요.");
+  }
+  const path = url.pathname.replace(/\/$/, "");
+  const format = post ? /^\/@[a-z\d._]+\/post\/[a-z\d_-]+$/i : /^\/@[a-z\d._]+$/i;
+  if (!format.test(path) || (handle && path.split("/")[1].toLowerCase() !== handle.toLowerCase())) {
+    throw new Error(post ? "같은 계정의 Threads 원글 주소가 필요해요." : "Threads 프로필 주소를 입력해 주세요.");
+  }
+  return "https://www.threads.com" + path;
+}
+
+function readProfile() {
+  const text = $("profile").value.trim();
+  if (!text) return "내가 채팅에 알려주는 Threads 계정";
+  if (/^@?[a-z\d._]+$/i.test(text)) return threadURL("https://www.threads.com/@" + text.replace(/^@/,""));
+  return threadURL(text.replace(/^(www\.)?threads\.(com|net)\//i,"https://$&"));
+}
+
+function latestThirtyDays(now = new Date()) {
+  const calendar = new Intl.DateTimeFormat("en-CA", {
+    timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit"
+  });
+  const parts = Object.fromEntries(calendar.formatToParts(now).map(({type,value}) => [type,value]));
+  const firstDay = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day - 29));
+  return firstDay.toISOString().slice(0,10) + " ~ " + parts.year + "-" + parts.month + "-" + parts.day;
+}
+
+function status(id, value, error = false) {
+  $(id).textContent = value;
+  $(id).classList.toggle("is-error",error);
+}
+
+async function copy(text, success, field = $("manual")) {
+  try {
+    await navigator.clipboard.writeText(text);
+    field.hidden = true;
+    return success;
+  } catch {
+    field.value = text;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    return "선택된 문구를 복사해 주세요.";
+  }
+}
+
+function resetPrompt() {
+  $("copy").parentElement.classList.remove("copied");
+  $("copy").querySelector("span").textContent="프롬프트 복사";
+  $("manual").hidden=true;
+  status("profile-status","");
+  status("copy-status","");
+}
+$("profile").addEventListener("input",resetPrompt);
+$("profile").onkeydown = event => {
+  if (event.key==="Enter" && !event.isComposing) $("profile").blur();
+};
+$("help").onclick=()=>$("guide").showModal();
+$("dismiss").onclick=$("understood").onclick=()=>$("guide").close();
+$("copy-source-guide").onclick=async () => {
+  const material = [
+    "최근 30일 분석에 사용할 자료를 보내요. 아래 항목을 글마다 반복해요.",
+    "프로필 주소\n",
+    "원글 주소\n게시 날짜\n글 본문 또는 첨부한 캡처 번호\n확인한 반응 수치(있을 때만)\n",
+    "이 자료에서 확인한 글만 분석해 주세요. 자료가 일부면 리포트에 분석 범위를 밝혀 주세요."
+  ].join("\n\n");
+  status("source-status",await copy(material,"복사했어요. 같은 AI 채팅에 붙여넣어요.",$("source-manual")));
+};
+for (const provider of document.querySelectorAll("[name=ai]")) {
+  provider.addEventListener("change", () => {
+    resetPrompt();
+    $("setup").dataset.theme = provider.value;
+    scene.choose(provider.value);
+    $("guide-ai").textContent=provider.value + " 열기";
+    $("ai-link").href = aiLinks[provider.value];
+    $("ai-link").textContent = provider.value + " 열기 ↗";
+  });
+}
+
+$("copy").onclick = async () => {
+  status("profile-status","");
+  let text;
+  try {
+    text = prompt.replace("{{PROFILE}}",() => readProfile()).replaceAll("{{PERIOD}}",latestThirtyDays());
+  } catch {
+    status("profile-status","@계정 이름이나 Threads 프로필 주소를 입력해 주세요.",true);
+    $("profile").focus();
+    return;
+  }
+  const feedback = await copy(text,"");
+  status("copy-status",feedback);
+  if (!feedback) {
+    $("copy").parentElement.classList.add("copied");
+    $("copy").querySelector("span").textContent="복사 완료";
+    scene.flash();
+  }
+};
+
+function parse(text) {
+  const trimmed = text.trim().replace(/^\uFEFF/,"");
+  if (!trimmed) throw new Error("AI가 준 결과를 먼저 붙여넣어 주세요.");
+  if (trimmed.length > 2000000) throw new Error("답변이 너무 길어요. 최근 30일에서 원글을 최대 30편으로 줄여 주세요.");
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    try {
+      if (!fenced) throw new Error();
+      return JSON.parse(fenced[1]);
+    } catch {
+      throw new Error("AI 답변에서 완성된 리포트 코드를 찾지 못했어요.");
+    }
+  }
+}
+
+function object(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(label + " 항목을 확인해 주세요.");
+  return value;
+}
+function string(value, label) {
+  if (typeof value !== "string" || !value.trim()) throw new Error(label + " 항목이 비어 있어요.");
+  return value.trim();
+}
+function list(value, label, min, max) {
+  if (!Array.isArray(value) || value.length < min || value.length > max) throw new Error(label + " 항목의 개수를 확인해 주세요.");
+  return value;
+}
+function fields(value, label, keys) {
+  const item = object(value,label);
+  return Object.fromEntries(keys.map(key => [key,string(item[key],label + "의 " + key)]));
+}
+function optionalText(value, key, result) {
+  if (typeof value[key] === "string" && value[key].trim()) result[key] = value[key].trim();
+}
+
+function normalize(data) {
+  object(data,"리포트");
+  if (data.v !== undefined && data.v !== 1) throw new Error("이 리포트 형식의 버전을 확인해 주세요.");
+  const input = object(data.account,"계정");
+  const account = fields(input,"계정",["handle","profile","period","observed","headline"]);
+  account.profile = threadURL(account.profile,account.handle);
+  account.privateReport = input.privateReport === true;
+  account.method = list(input.method,"집계 기준",1,12).map(line => string(line,"집계 기준"));
+  const posts = list(data.posts,"분석할 원글",1,1000).map((item,i) => {
+    const label = (i+1) + "번째 글";
+    const post = fields(item,label,["title","date","category","url"]);
+    const date = new Date(post.date);
+    if (!/^\d{4}-\d\d-\d\d$/.test(post.date) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== post.date) {
+      throw new Error(label + "의 날짜를 YYYY-MM-DD 형식으로 적어 주세요.");
+    }
+    post.url = threadURL(post.url, account.handle,true);
+    optionalText(item,"excerpt",post);
+    if (["info","empathy","invite","identity","humor"].includes(item.role)) post.role = item.role;
+    post.metrics = {};
+    for (const [key,value] of Object.entries(object(item.metrics ?? item.publicMetrics ?? {},"반응 수치"))) {
+      if (value == null) continue;
+      if (!allowedMetrics.has(key) || !Number.isSafeInteger(value) || value < 0) {
+        throw new Error(label + "의 반응 수치는 확인한 정수만 넣어 주세요.");
+      }
+      if (account.privateReport || !["follows","visits"].includes(key)) post.metrics[key] = value;
+    }
+    if (item.analysis !== undefined) {
+      const analysis = object(item.analysis,"글 분석");
+      post.analysis = {};
+      for (const key of ["hook","reader","observation","brand"]) optionalText(analysis,key,post.analysis);
+    }
+    return post;
+  }).sort((a,b) => b.date.localeCompare(a.date));
+  const urls = new Set(posts.map(post => post.url));
+  if (urls.size !== posts.length) throw new Error("같은 원글이 두 번 들어 있어요.");
+
+  function example(value,label="근거 글") {
+    const result = fields(value,label,["label","url"]);
+    result.url = threadURL(result.url,account.handle,true);
+    if (!urls.has(result.url)) throw new Error(label + "을 분석할 원글 목록에서도 확인할 수 있어야 해요.");
+    for (const key of ["context","quote"]) optionalText(value,key,result);
+    return result;
+  }
+  function evidence(value) {
+    const item = fields(value,"평가 근거",["evidence"]);
+    if (value.example) item.example = example(value.example);
+    return item;
+  }
+  account.branding = list(input.branding,"브랜딩 근거",1,3).map(item => {
+    const result = fields(item,"브랜딩 근거",["label","insight"]);
+    if (item.examples) result.examples = list(item.examples,"브랜딩 사례",0,8).map(value=>example(value));
+    return result;
+  });
+  if (input.perception) {
+    account.perception = fields(input.perception,"독자 인상",["headline","insight","feedback"]);
+    if (input.perception.example) account.perception.example = example(input.perception.example,"대표 글");
+  }
+  if (input.direction) {
+    account.direction = fields(input.direction,"발행 계획",["verdict","assessment","measure"]);
+    account.direction.plan = list(input.direction.plan,"발행 계획",1,4).map(item => {
+      const group = fields(item,"발행 계획",["label"]);
+      if (!Number.isSafeInteger(item.count) || item.count < 1) throw new Error("발행 계획의 글 수를 확인해 주세요.");
+      group.count = item.count;
+      return group;
+    });
+  }
+  const review = input.principles || input.billyReview;
+  if (review) {
+    account.principles = fields(review,"체크리스트",["scope"]);
+    account.principles.items = list(review.items,"체크리스트",1,12).map(item => {
+      const check = fields(item,"체크리스트",["rule","status","advice"]);
+      if (!["excellent","fair","weak","unverified","met","improve"].includes(check.status)) {
+        throw new Error("‘" + check.rule + "’의 평가 상태를 확인해 주세요.");
+      }
+      return item.keep || item.gap
+        ? {...check,keep:evidence(item.keep),gap:evidence(item.gap)}
+        : {...check,...evidence(item)};
+    });
+  }
+  if (input.growthReview) {
+    const growth = object(input.growthReview,"운영 방향");
+    account.growthReview = {};
+    if (growth.experiment) {
+      account.growthReview.experiment = fields(growth.experiment,"다음 글 실험",["question","hold","change","measure","decision"]);
+    }
+    if (growth.decisions) {
+      account.growthReview.decisions = list(growth.decisions,"운영 방향",0,8).map(item => {
+        const decision = fields(item,"운영 방향",["kind","title","observation","action","metric"]);
+        if (!["keep","change","test"].includes(decision.kind)) throw new Error("운영 방향의 의견 유형을 확인해 주세요.");
+        if (item.evidence) {
+          decision.evidence = list(item.evidence,"운영 방향의 근거",1,10).map(source=>{
+            const original = fields(source,"근거 글",["title","url"]);
+            return {title:original.title,url:example({label:original.title,url:original.url}).url};
+          });
+        }
+        return decision;
+      });
+    }
+  }
+  if (account.principles) {
+    const used = new Set();
+    const references = new Map(demo.account.principles.items.map(item => [item.rule,item.sourceUrls]));
+    for (const check of account.principles.items) {
+      const urls = references.get(check.rule === "현장 묘사의 구체성" ? "생활 장면의 구체성" : check.rule);
+      if (!urls?.length) continue;
+      check.sourceUrls = urls;
+      for (const url of urls) used.add(url);
+    }
+    account.growthReview ??= {};
+    account.growthReview.sources = demo.account.growthReview.sources.filter(source=>used.has(source.url));
+  }
+  return {account,posts};
+}
+
+function show(data, isDemo=false) {
+  lastButton = isDemo ? $("demo") : $("render");
+  lastPosition = window.scrollY;
+  const html = isDemo ? template : template.replace(marker, (_,open,oldData,close) => {
+    const encoded = JSON.stringify({...data,fieldGuide:reportSource.fieldGuide}).replace(/</g,"\\u003c");
+    return open + encoded + close;
+  });
+  if (reportUrl) URL.revokeObjectURL(reportUrl);
+  reportUrl = URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+  $("download").href = reportUrl;
+  $("report").src = reportUrl;
+  $("result-title").textContent = isDemo ? "가상 계정 예시" : data.account.handle + " · 원글 " + data.posts.length + "편";
+  $("setup").hidden = true;
+  $("result").hidden = false;
+  window.scrollTo(0,0);
+  $("back").focus({preventScroll:true});
+}
+
+$("demo").onclick = () => show(demo,true);
+$("back").onclick = () => {
+  $("result").hidden = true;
+  $("setup").hidden = false;
+  $("report").removeAttribute("src");
+  if (reportUrl) URL.revokeObjectURL(reportUrl);
+  reportUrl = "";
+  lastButton.focus({preventScroll:true});
+  window.scrollTo(0,lastPosition);
+};
+
+function renderAnswer() {
+  $("repair").hidden = true;
+  $("repair-manual").hidden = true;
+  status("answer-status","");
+  try {
+    show(normalize(parse($("answer").value)));
+  } catch (error) {
+    status("answer-status",error.message,true);
+    repairText = "리포트에서 아래 문제를 고쳐 주세요. 확인한 원글과 수치는 그대로 두고, 수정한 JSON 객체 하나를 출력해 주세요.\n" + error.message;
+    $("repair").hidden = !$("answer").value.trim();
+  }
+}
+$("render").onclick = renderAnswer;
+$("answer").oninput = () => {
+  status("answer-status","");
+  $("repair").hidden = true;
+  $("repair-manual").hidden = true;
+};
+$("repair").onclick = async () => {
+  status("answer-status",await copy(repairText,"수정 요청을 복사했어요. 같은 AI 채팅에 붙여넣으세요.",$("repair-manual")));
+};
+$("file").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = "";
+  try {
+    if (file.size > 4000000) throw new Error("파일이 너무 커요. 최근 30일에서 원글을 최대 30편으로 줄여 주세요.");
+    $("answer").value = await file.text();
+    renderAnswer();
+  } catch (error) {
+    status("answer-status",error.message,true);
+  }
+};

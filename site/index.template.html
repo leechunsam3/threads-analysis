@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e19">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src blob:; base-uri 'none'; form-action 'none'">
+<title>Threads 분석 · 내 스레드는 어떻게 기억될까?</title>
+<link rel="icon" href="__PORTAL_ICON__">
+<style>__PORTAL_STYLE__</style>
+</head>
+<body>
+<main>
+ <div id="setup" data-theme="ChatGPT">
+  <div class="poster">
+   <header class="mast">
+    <span class="wordmark"><img src="__PORTAL_ICON__" alt="" width="25" height="25">Threads 분석</span>
+    <button id="demo" type="button">예시 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+   </header>
+   <button id="art" type="button" aria-label="입체 Threads 로고 돌리기">
+    <img class="art-fallback" src="__PORTAL_POSTER__" alt="" draggable="false">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="stars" aria-hidden="true"></canvas>
+   </button>
+   <div class="intro">
+    <h1>내 스레드는<br>어떻게 기억될까?</h1>
+    <p>최근 30일간 내 글이 남긴 인상과 독자 반응을 살펴봐요.</p>
+   </div>
+   <div class="flow">
+    <section aria-label="프롬프트 보내기">
+     <fieldset>
+      <legend class="sr">사용할 AI</legend>
+      <label class="provider"><input type="radio" name="ai" value="ChatGPT" checked><span>
+       <svg class="gpt" viewBox="0 0 32 32" aria-hidden="true">
+        <path id="knot" d="M11 18.8V8.7a6.4 6.4 0 0 1 12.1-2.8l.4.8"/>
+        <use href="#knot" transform="rotate(60 16 16)"/><use href="#knot" transform="rotate(120 16 16)"/>
+        <use href="#knot" transform="rotate(180 16 16)"/><use href="#knot" transform="rotate(240 16 16)"/>
+        <use href="#knot" transform="rotate(300 16 16)"/>
+       </svg>ChatGPT</span></label>
+      <label class="provider"><input type="radio" name="ai" value="Claude"><span>
+       <svg class="claude" viewBox="0 0 28 28" aria-hidden="true"><path d="m14 1 .1 13L21 3m4 4-11 7 13-1m-.8 6L14 14l8.8 10M17 27l-3-13-3.5 12.5M5 23l9-9-12 5m-1-6 13 1L3 7m5-4 6 11"/></svg>Claude</span></label>
+      <label class="provider"><input type="radio" name="ai" value="Gemini"><span>
+       <svg class="gemini" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gem" x2=".8" y2="1"><stop stop-color="#ffb67b"/><stop offset=".5" stop-color="#9488fe"/><stop offset="1" stop-color="#64ddff"/></linearGradient></defs><path fill="url(#gem)" stroke="none" d="M12 0Q13.2 10.8 24 12Q13.2 13.2 12 24Q10.8 13.2 0 12Q10.8 10.8 12 0Z"/></svg>Gemini</span></label>
+     </fieldset>
+     <label class="profile-field">
+      <span class="at" aria-hidden="true">@</span>
+      <span class="sr">Threads 계정 이름 또는 프로필 주소</span>
+      <input id="profile" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 주소" aria-describedby="profile-status">
+      <span class="optional">선택</span>
+     </label>
+     <p id="profile-status" class="feedback" role="status"></p>
+     <div class="actions">
+      <button class="primary" id="copy" type="button">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/></svg>
+       <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>
+       <span aria-live="polite">프롬프트 복사</span>
+      </button>
+      <a id="ai-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a>
+     </div>
+     <p class="feedback" id="copy-status" role="status"></p>
+     <textarea id="manual" rows="4" aria-label="복사할 프롬프트" readonly hidden></textarea>
+    </section>
+    <section class="receive" aria-labelledby="answer-title">
+     <div class="answer-heading">
+      <label id="answer-title" for="answer">AI 답변 붙여넣기</label>
+      <label class="file" for="file">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 12.5l6-6a2.3 2.3 0 0 1 3.3 3.3l-8.1 8.1a4.2 4.2 0 0 1-6-6l8-8a6 6 0 0 1 8.5 8.5l-8.1 8.1"/></svg>파일 열기
+      </label>
+      <input type="file" class="sr" id="file" accept=".json,.txt,text/plain,application/json">
+     </div>
+     <div class="answer-field">
+      <textarea id="answer" rows="2" placeholder="받은 답변을 통째로 붙여넣으세요" spellcheck="false" aria-describedby="answer-status"></textarea>
+      <button id="render" type="button" aria-label="내 리포트 보기" title="내 리포트 보기">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+     </div>
+     <p class="feedback" id="answer-status" role="status"></p>
+     <button class="text-link" id="repair" type="button" hidden>AI에 보낼 수정 요청 복사</button>
+     <textarea id="repair-manual" rows="3" aria-label="복사할 수정 요청" readonly hidden></textarea>
+    </section>
+    <footer>
+     <span class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></svg>답변은 이 기기에서만 처리돼요</span>
+     <button type="button" id="help" aria-haspopup="dialog">사용 방법</button>
+    </footer>
+   </div>
+  </div>
+ </div>
+ <dialog id="guide" aria-labelledby="guide-title">
+  <header><h2 id="guide-title">리포트 만드는 법</h2><button id="dismiss" aria-label="닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <ol>
+   <li>AI를 고르고 <strong>프롬프트 복사</strong>를 눌러요. 계정 이름을 넣으면 주소도 함께 복사돼요.</li>
+   <li><strong id="guide-ai">ChatGPT 열기</strong>를 눌러 새 채팅에 붙여넣어요. AI가 읽을 수 있는 공개 글부터 확인해요.</li>
+   <li>AI가 준 결과를 이 페이지에 붙여넣고 <strong>화살표</strong>를 눌러요. 리포트는 HTML 파일로 저장할 수 있어요.</li>
+  </ol>
+  <section class="source-help" aria-labelledby="source-title">
+   <h3 id="source-title">AI가 글을 못 읽으면</h3>
+   <p>최근 30일 안에 쓴 글의 링크를 몇 개 보내요. 링크도 열리지 않으면 같은 글의 본문이나 캡처를 함께 보내요. 캡처에 날짜가 잘렸다면 날짜를 따로 적어요.</p>
+   <button class="text-link" id="copy-source-guide" type="button">글 자료 양식 복사</button>
+   <p class="feedback" id="source-status" role="status"></p>
+   <textarea id="source-manual" rows="3" aria-label="복사할 글 자료 양식" readonly hidden></textarea>
+  </section>
+  <button id="understood" type="button" class="primary">확인</button>
+ </dialog>
+ <section id="result" aria-label="분석 결과" hidden>
+  <div class="result-bar">
+   <button class="text-link" id="back" type="button">← 돌아가기</button>
+   <p id="result-title" role="status"></p>
+   <a class="primary" id="download" download="threads-report.html">HTML 저장</a>
+  </div>
+  <iframe id="report" title="Threads 분석 리포트" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"></iframe>
+ </section>
+</main>
+<script type="application/json" id="portal-data">__PORTAL_DATA__</script>
+<script>
+__PORTAL_ART__
+__PORTAL_JS__
+</script>
+</body>
+</html>
