@@ -1,16 +1,19 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const {report: template, demo, prompt} = JSON.parse($("portal-data").textContent);
+const {report: template, example, demo, prompt} = JSON.parse($("portal-data").textContent);
 const marker = /(<script id="dataset" type="application\/json">)([\s\S]*?)(<\/script>)/;
 const reportSource = JSON.parse(template.match(marker)[2]);
 const threadHosts = new Set(["threads.com","www.threads.com","threads.net","www.threads.net"]);
 const allowedMetrics = new Set(["views","likes","replies","reposts","quotes","shares","follows","visits"]);
 const aiLinks = {ChatGPT:"https://chatgpt.com/",Claude:"https://claude.ai/new",Gemini:"https://gemini.google.com/app"};
 const scene = mountIntro();
+const storageKey = "threads-analysis:report:v1";
 let reportUrl = "";
 let repairText = "";
 let lastButton;
 let lastPosition = 0;
+let saved = readSavedReport();
+let savedToBrowser = Boolean(saved);
 
 function threadURL(value, handle, post = false) {
   const url = new URL(value);
@@ -276,26 +279,66 @@ function normalize(data) {
   return {account,posts};
 }
 
-function show(data, isDemo=false) {
-  lastButton = isDemo ? $("demo") : $("render");
+function readSavedReport() {
+  try {
+    const entry = JSON.parse(localStorage.getItem(storageKey));
+    if (entry?.data && typeof entry.savedAt === "string") {
+      return {data:normalize(entry.data),savedAt:entry.savedAt};
+    }
+  } catch {
+    // Restricted storage or an old report may be unavailable.
+  }
+  return null;
+}
+
+function refreshSavedReport(preparing = false) {
+  $("saved-report").hidden = !saved;
+  $("prepare-report").hidden = Boolean(saved) && !preparing;
+  $("new-report").hidden = preparing;
+  if (saved) {
+    $("saved-report").querySelector("strong").textContent = savedToBrowser ? "저장한 리포트" : "이번 탭의 리포트";
+    $("saved-account").textContent = saved.data.account.handle;
+  }
+}
+
+function saveReport(data) {
+  saved = {data,savedAt:new Date().toISOString()};
+  savedToBrowser = false;
+  try {
+    localStorage.setItem(storageKey,JSON.stringify(saved));
+    savedToBrowser = true;
+  } catch {
+    // Keep this result available in the current tab if storage is blocked or full.
+  }
+}
+
+function show(data, sourceButton, ui = {}) {
+  lastButton = sourceButton;
   lastPosition = window.scrollY;
-  const html = isDemo ? template : template.replace(marker, (_,open,oldData,close) => {
-    const encoded = JSON.stringify({...data,fieldGuide:reportSource.fieldGuide}).replace(/</g,"\\u003c");
+  const html = template.replace(marker, (_,open,oldData,close) => {
+    const encoded = JSON.stringify({...data,fieldGuide:reportSource.fieldGuide,portal:ui}).replace(/</g,"\\u003c");
     return open + encoded + close;
   });
   if (reportUrl) URL.revokeObjectURL(reportUrl);
   reportUrl = URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
-  $("download").href = reportUrl;
   $("report").src = reportUrl;
-  $("result-title").textContent = isDemo ? "가상 계정 예시" : data.account.handle + " · 원글 " + data.posts.length + "편";
   $("setup").hidden = true;
   $("result").hidden = false;
   window.scrollTo(0,0);
-  $("back").focus({preventScroll:true});
+  $("report").focus({preventScroll:true});
 }
 
-$("demo").onclick = () => show(demo,true);
-$("back").onclick = () => {
+$("demo").onclick = () => show(example,$("demo"),{example:true});
+$("resume").onclick = () => show(saved.data,$("resume"),{temporary:!savedToBrowser});
+$("new-report").onclick = () => {
+  $("profile").value = "";
+  $("answer").value = "";
+  $("answer").dispatchEvent(new Event("input"));
+  resetPrompt();
+  refreshSavedReport(true);
+  $("profile").focus();
+};
+function closeReport() {
   $("result").hidden = true;
   $("setup").hidden = false;
   $("report").removeAttribute("src");
@@ -303,7 +346,11 @@ $("back").onclick = () => {
   reportUrl = "";
   lastButton.focus({preventScroll:true});
   window.scrollTo(0,lastPosition);
-};
+}
+window.addEventListener("message",event => {
+  if (reportUrl && event.source === $("report").contentWindow && event.data === "threads-report:back") closeReport();
+});
+refreshSavedReport();
 
 function renderAnswer() {
   if (!requireProfile()) return;
@@ -311,7 +358,11 @@ function renderAnswer() {
   $("repair-manual").hidden = true;
   status("answer-status","");
   try {
-    show(normalize(parse($("answer").value)));
+    const data = normalize(parse($("answer").value));
+    saveReport(data);
+    $("answer").value = "";
+    refreshSavedReport();
+    show(data,$("resume"),{temporary:!savedToBrowser});
   } catch (error) {
     status("answer-status",error.message,true);
     repairText = "리포트에서 아래 문제를 고쳐 주세요. 확인한 원글과 수치는 그대로 두고, 수정한 JSON 객체 하나를 출력해 주세요.\n" + error.message;

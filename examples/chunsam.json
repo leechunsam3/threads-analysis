@@ -1,0 +1,325 @@
+{
+  "account": {
+    "handle": "@leechunsam3",
+    "profile": "https://www.threads.com/@leechunsam3",
+    "period": "2026.12.05 – 12.17",
+    "observed": "2026.12.18",
+    "privateReport": false,
+    "headline": "동네를 먼저 걸어본 사람",
+    "method": [
+      "춘삼이의 임장노트 공개 원글 중 12월 5일부터 17일까지 올라온 7편을 골라 분석했어요. 표와 원칙 평가는 이 예시 범위예요.",
+      "좋아요·답글·리포스트는 12월 18일(한국 시간)에 공개 글에서 숫자가 보인 항목을 기록했어요. 답글 표시에는 작성자의 이어쓰기가 포함될 수 있어요.",
+      "글의 제목과 사례 설명은 읽기 쉽게 요약했어요. 브랜딩은 글을 처음 접하는 독자에게 남을 인상에 대한 해석이에요."
+    ],
+    "typeMap": {
+      "임장·동네 생활": "field",
+      "시장·정책 해설": "guide",
+      "생활 실용 정보": "guide",
+      "질문·선택 비교": "conversation"
+    },
+    "branding": [
+      {
+        "label": "걸어서 확인한 생활권",
+        "insight": "역까지 가는 길과 장보는 동선을 함께 보여 줘요. 독자가 자기 출퇴근에 대입할 수 있는 임장기예요.",
+        "examples": [
+          {
+            "label": "비 오는 날 걸어 본 산본 래미안 하이어스",
+            "url": "https://www.threads.com/@leechunsam3/post/DgpupIRmMoA"
+          }
+        ]
+      },
+      {
+        "label": "뉴스에서 내 선택까지",
+        "insight": "경매 흐름을 한 단지의 사례로 좁히고, 이어서 현재 매물과 비교해요. 통계와 현장을 이어주는 관점이에요.",
+        "examples": [
+          {
+            "label": "경매 흐름을 한 단지의 사례로 읽기",
+            "url": "https://www.threads.com/@leechunsam3/post/DgqqFqPE-8V"
+          }
+        ]
+      },
+      {
+        "label": "동네 이야기에 참여할 자리",
+        "insight": "동네 맞히기처럼 바로 답할 수 있는 질문으로 말을 걸어요. 이어질 임장기에 독자가 먼저 들어올 수 있어요.",
+        "examples": [
+          {
+            "label": "출퇴근 단서로 임장 동네 맞히기",
+            "url": "https://www.threads.com/@leechunsam3/post/DgjX2tWI8E1"
+          }
+        ]
+      }
+    ],
+    "perception": {
+      "headline": "동네를 먼저 걸어본 사람",
+      "insight": "집을 보러 가기 전, 역에서 단지까지 실제로 어떤 길을 걷게 될지 물어보고 싶은 사람으로 읽혀요.",
+      "feedback": "임장기의 마지막에 누구에게 이 동선이 맞을지 한 줄 남겨 보세요. 시장 글에서도 독자가 직접 확인할 거리 하나를 붙이면 계정의 인상이 이어져요.",
+      "example": {
+        "label": "비 오는 날 걸어 본 산본 래미안 하이어스",
+        "url": "https://www.threads.com/@leechunsam3/post/DgpupIRmMoA"
+      }
+    },
+    "principles": {
+      "scope": "2026년 12월 공개 원글 7편",
+      "items": [
+        {
+          "rule": "첫 문장의 맥락",
+          "status": "fair",
+          "keep": {
+            "example": {
+              "label": "연말에 연금저축을 확인할 사람",
+              "url": "https://www.threads.com/@leechunsam3/post/DglqHbiEyAV",
+              "context": "연말에 연금저축을 확인할 사람과 기한을 알려주는 글이에요."
+            },
+            "evidence": "첫 두 줄에서 내게 해당하는 이야기인지 판단할 수 있어요."
+          },
+          "gap": {
+            "example": {
+              "label": "정비사업 갈등을 조합원 비용으로 읽기",
+              "url": "https://www.threads.com/@leechunsam3/post/DhDWJ2HGAOI",
+              "context": "조합원 부담을 통해 정비사업이 지연된 상황을 다룬 글이에요."
+            },
+            "evidence": "처음 보는 독자는 어떤 사업의 갈등인지 사진을 먼저 확인해야 해요."
+          },
+          "advice": "기사에 의견을 붙일 때 첫 줄에 사업 이름이나 쟁점을 함께 적어 보세요.",
+          "sourceUrls": [
+            "https://www.threads.com/@billy___ssam/post/DcI5zjZmQFp"
+          ]
+        },
+        {
+          "rule": "현장 묘사의 구체성",
+          "status": "excellent",
+          "keep": {
+            "example": {
+              "label": "비 오는 날 걸어 본 산본 래미안 하이어스",
+              "url": "https://www.threads.com/@leechunsam3/post/DgpupIRmMoA",
+              "context": "비 오는 날 단지와 역 주변을 직접 걸어본 임장기예요."
+            },
+            "evidence": "금정역 가는 시장 길, 단지 안 평지와 계단처럼 지도만으로는 놓치기 쉬운 단서를 줘요."
+          },
+          "gap": {
+            "example": {
+              "label": "출퇴근 단서로 임장 동네 맞히기",
+              "url": "https://www.threads.com/@leechunsam3/post/DgjX2tWI8E1",
+              "context": "출퇴근 단서와 함께 임장 동네를 맞혀 보라고 한 글이에요."
+            },
+            "evidence": "직접 확인한 생활 정보가 궁금한 사람은 다음 글을 찾아야 해요."
+          },
+          "advice": "직접 걸은 동선과 불편한 지점을 함께 남기는 방식을 다음 지역에도 이어가 보세요.",
+          "sourceUrls": [
+            "https://www.threads.com/@billy___ssam/post/DcdvyWdGQm1"
+          ]
+        },
+        {
+          "rule": "질문의 답변 범위",
+          "status": "fair",
+          "keep": {
+            "example": {
+              "label": "출퇴근 단서로 임장 동네 맞히기",
+              "url": "https://www.threads.com/@leechunsam3/post/DgjX2tWI8E1",
+              "context": "사진과 힌트를 보고 임장 지역을 맞히는 글이에요."
+            },
+            "evidence": "독자가 동네 이름 한마디만으로 참여할 수 있어요."
+          },
+          "gap": {
+            "example": {
+              "label": "산본에서 함께 비교할 아파트 질문",
+              "url": "https://www.threads.com/@leechunsam3/post/Dgj-ARamA0Z",
+              "context": "산본에서 비교할 아파트를 추천해 달라고 물은 글이에요."
+            },
+            "evidence": "무엇을 우선해서 고르는지가 열려 있어 상대가 조건까지 정해서 답해야 해요."
+          },
+          "advice": "출퇴근이나 역 접근성처럼 한 가지 비교 기준을 먼저 제시하고 경험을 물어보세요.",
+          "sourceUrls": [
+            "https://www.threads.com/@billy___ssam/post/DgQy28UE7N_"
+          ]
+        },
+        {
+          "rule": "발행 실험 기록",
+          "status": "unverified",
+          "evidence": "공개 원글에서 실험 조건과 비교 시점을 확인하기 어려워요.",
+          "advice": "비슷한 임장 글 두 편에서 질문의 조건 하나만 달리하고, 같은 시점의 독자 답글을 비교해 보세요."
+        }
+      ]
+    },
+    "growthReview": {
+      "decisions": [
+        {
+          "kind": "keep",
+          "title": "직접 걸어본 동선",
+          "observation": "임장기는 역과 단지 사이를 실제로 걸은 사람이 알 수 있는 정보를 줘요.",
+          "action": "다음 임장기에도 역에서 시작해 단지까지 걸을 때 보이는 장점과 불편을 한 가지씩 남겨요.",
+          "metric": "동선이나 생활편의에 관해 독자가 남긴 구체적인 질문",
+          "evidence": [
+            {
+              "title": "비 오는 날 걸어 본 산본 래미안 하이어스",
+              "url": "https://www.threads.com/@leechunsam3/post/DgpupIRmMoA"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "사진 글 첫 줄의 주제",
+          "observation": "사진을 앞세운 글에 공개 답글이 모였어요. 주제 파악은 사진에 기대고 있어요.",
+          "action": "사진을 보기 전에 독자가 어떤 부동산 상황을 보게 될지 첫 줄에서 한 가지 알려줘요.",
+          "metric": "주제와 직접 관련된 독자 답글",
+          "evidence": [
+            {
+              "title": "부동산 상황을 사진으로 보여 준 글",
+              "url": "https://www.threads.com/@leechunsam3/post/DgpkNAimMTH"
+            },
+            {
+              "title": "정비사업 갈등을 조합원 비용으로 읽기",
+              "url": "https://www.threads.com/@leechunsam3/post/DhDWJ2HGAOI"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.threads.com/@billy___ssam/post/DcI5zjZmQFp"
+          ]
+        }
+      ],
+      "experiment": {
+        "question": "비교 기준을 하나 제시하면 독자가 자기 임장 경험을 더 자주 보탤까요?",
+        "hold": "비슷한 생활권, 글 길이, 발행 시간대를 유지해요.",
+        "change": "어디를 볼지 묻는 질문에 이번에는 역까지 걷는 길이라는 기준 하나를 넣어요.",
+        "measure": "발행 48시간 뒤 실제 동선이나 비교 이유가 담긴 독자 답글을 세요.",
+        "decision": "장소 이름만 적은 답보다 동선 경험이 담긴 답을 더 얻었다면 다음 질문에도 기준을 하나 붙여요."
+      },
+      "sources": [
+        {
+          "title": "첫 줄에 담을 읽을 이유",
+          "principle": "첫 줄에서 독자가 자기 상황이나 읽을 이유를 짚게 해요.",
+          "url": "https://www.threads.com/@billy___ssam/post/DcI5zjZmQFp"
+        },
+        {
+          "title": "독자가 겪었을 법한 장면",
+          "principle": "독자가 자기 경험을 대입할 만한 장면을 보여 줘요.",
+          "url": "https://www.threads.com/@billy___ssam/post/DcdvyWdGQm1"
+        },
+        {
+          "title": "독자가 답할 여백",
+          "principle": "독자가 자신의 경험이나 상황을 한 가지 보탤 수 있게 질문해요.",
+          "url": "https://www.threads.com/@billy___ssam/post/DgQy28UE7N_"
+        }
+      ]
+    }
+  },
+  "posts": [
+    {
+      "url": "https://www.threads.com/@leechunsam3/post/DhDWJ2HGAOI",
+      "date": "2026-12-17",
+      "category": "시장·정책 해설",
+      "title": "정비사업 갈등을 조합원 비용으로 읽기",
+      "role": "info",
+      "publicMetrics": {
+        "likes": 3
+      },
+      "analysis": {
+        "hook": "정비사업 기사에 짧은 질문을 붙였어요.",
+        "reader": "정비사업이나 사업 지연에 관심 있는 독자에게 닿는 글이에요.",
+        "observation": "비용이 이해관계를 설명하는 단서지만, 첫 문장에는 어느 사업 이야기인지 드러나지 않아요."
+      }
+    },
+    {
+      "url": "https://www.threads.com/@leechunsam3/post/DgqqFqPE-8V",
+      "date": "2026-12-08",
+      "category": "시장·정책 해설",
+      "title": "경매 흐름을 한 단지의 사례로 읽기",
+      "role": "info",
+      "publicMetrics": {
+        "likes": 4,
+        "replies": 5,
+        "reposts": 1
+      },
+      "analysis": {
+        "hook": "같은 금리가 사람마다 다른 영향을 준다는 관점에서 시작해요.",
+        "reader": "뉴스 속 경매 건수가 실제 매물에서 어떻게 보이는지 궁금한 독자를 위한 글이에요.",
+        "observation": "전국 흐름을 특정 단지의 한 건으로 좁혀 읽기 쉬워요. 이어쓰기에서 현재 호가까지 보태며 비교의 폭을 넓혀요."
+      }
+    },
+    {
+      "url": "https://www.threads.com/@leechunsam3/post/DgpupIRmMoA",
+      "date": "2026-12-08",
+      "category": "임장·동네 생활",
+      "title": "비 오는 날 걸어 본 산본 래미안 하이어스",
+      "role": "identity",
+      "publicMetrics": {
+        "likes": 19,
+        "replies": 6,
+        "reposts": 1
+      },
+      "analysis": {
+        "hook": "비 오는 날이라는 상황과 단지 이름을 초반에 보여 줘요.",
+        "reader": "산본에서 역 접근성과 단지 안쪽 생활을 함께 보려는 사람이 자기 동선과 견주기 쉬워요.",
+        "observation": "금정역으로 걸어가는 길에 시장을 지나고 단지 안에서는 평지와 계단이 나뉜다는 걸 묘사해요.",
+        "brand": "직접 걸어보고, 괜찮았던 점과 걸렸던 점을 같이 알려주는 사람으로 기억될 만해요."
+      }
+    },
+    {
+      "url": "https://www.threads.com/@leechunsam3/post/DgpkNAimMTH",
+      "date": "2026-12-07",
+      "category": "시장·정책 해설",
+      "title": "부동산 상황을 사진으로 보여 준 글",
+      "role": "empathy",
+      "publicMetrics": {
+        "likes": 249,
+        "replies": 106,
+        "reposts": 5
+      },
+      "analysis": {
+        "hook": "짧은 감정 표현으로 사진을 보게 만들어요.",
+        "reader": "사진의 맥락을 이미 아는 사람은 곧바로 대화에 들어올 수 있어요.",
+        "observation": "예시에서 답글 표시가 가장 많아요. 사진부터 봐야 주제를 알 수 있어 처음 온 독자가 볼 단서를 첫 줄에 조금 더 줄 수 있어요.",
+        "brand": "관심을 모은 뒤 바로 내 해석을 보태면 사진의 인상과 계정의 강점을 함께 남길 수 있어요."
+      }
+    },
+    {
+      "url": "https://www.threads.com/@leechunsam3/post/DglqHbiEyAV",
+      "date": "2026-12-06",
+      "category": "생활 실용 정보",
+      "title": "연말에 연금저축을 확인할 사람",
+      "role": "info",
+      "publicMetrics": {
+        "likes": 10,
+        "replies": 2
+      },
+      "analysis": {
+        "hook": "첫 줄에 확인할 사람을, 다음 줄에 확인할 기한을 담았어요.",
+        "reader": "연금저축에 가입한 직장인은 자기 이야기인지 빨리 판단할 수 있어요.",
+        "observation": "무엇을 언제 확인할지 정해 주고, 이어쓰기에서 절차와 개인별로 확인할 조건을 풀어요."
+      }
+    },
+    {
+      "url": "https://www.threads.com/@leechunsam3/post/Dgj-ARamA0Z",
+      "date": "2026-12-05",
+      "category": "질문·선택 비교",
+      "title": "산본에서 함께 비교할 아파트 질문",
+      "role": "invite",
+      "publicMetrics": {
+        "replies": 1
+      },
+      "analysis": {
+        "hook": "산본에서 어떤 아파트를 비교 대상으로 볼지 물어요.",
+        "reader": "산본, 평촌, 인덕원을 함께 검토해 본 사람에게 경험을 보탤 여지가 있어요.",
+        "observation": "지역과 후보는 있지만 출퇴근·가격·생활 동선 중 무엇으로 비교할지 열려 있어요."
+      }
+    },
+    {
+      "url": "https://www.threads.com/@leechunsam3/post/DgjX2tWI8E1",
+      "date": "2026-12-05",
+      "category": "질문·선택 비교",
+      "title": "출퇴근 단서로 임장 동네 맞히기",
+      "role": "invite",
+      "publicMetrics": {
+        "likes": 15,
+        "replies": 10,
+        "reposts": 1
+      },
+      "analysis": {
+        "hook": "다녀온 동네를 맞혀 보라고 한 뒤 출퇴근 단서를 줘요.",
+        "reader": "수도권 동네를 아는 독자가 동네 이름 하나로 참여할 수 있어요.",
+        "observation": "답의 형식이 분명하고 임장기도 예고해 다시 올 이유가 생겨요.",
+        "brand": "보고 온 걸 소개하는 사람이라는 인상을 말투와 참여 방식이 함께 만들어요."
+      }
+    }
+  ]
+}

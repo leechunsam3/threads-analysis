@@ -140,7 +140,7 @@ input::placeholder,textarea::placeholder { color:#a39eaf; opacity:1; font-size:1
 #copy-status { min-height:0 }
 #manual,#repair-manual,#source-manual { width:100%; resize:vertical; padding:10px; border:1px solid var(--hair); border-radius:12px; margin-top:10px }
 .receive { margin-top:clamp(10px,2svh,19px) }
-.answer-heading,footer,.result-bar,#guide header { display:flex; justify-content:space-between; align-items:center; gap:8px }
+.answer-heading,footer,#guide header { display:flex; justify-content:space-between; align-items:center; gap:8px }
 #answer-title { font-size:15px; font-weight:750 }
 .file,footer button,.privacy { display:flex; align-items:center; gap:5px; min-height:44px; font-size:13px; color:var(--soft); font-weight:560 }
 .file svg { width:15px; height:15px }
@@ -175,11 +175,13 @@ footer button { color:#e1dce8; font-weight:650 }
 .source-help h3 { margin:0 0 4px; color:var(--paper); font-size:15px }
 #copy-source-guide { color:#ffcbad; padding-bottom:0; min-height:40px }
 #understood { width:100%; margin-top:20px }
+#saved-report { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:center; padding:14px 16px; border:1px solid var(--hair); border-radius:15px; background:#191820 }
+.saved-summary { display:grid; gap:3px; overflow:hidden; font-size:14px }
+#saved-account { color:var(--soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#resume { min-height:44px; padding-inline:13px; border-radius:12px; font-size:14px }
+#new-report { justify-self:start; color:var(--soft); grid-column:1/-1; min-height:40px; padding:5px 0 }
+#saved-report:not([hidden]) + #prepare-report:not([hidden]) { margin-top:16px }
 #result { height:100vh; height:100dvh; display:flex; flex-direction:column; background:#14121c }
-.result-bar { padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px; font-size:14px }
-.result-bar > * { flex:none }
-.result-bar p { color:#c8c2d3; flex:0 1 auto; text-align:center; font-size:13px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-#download { min-height:40px; font-size:14px; padding:0 14px; border-radius:11px }
 iframe { width:100%; min-height:0; border:0; flex:1; background:white }
 @media(min-width:561px) {
   #setup { padding-inline:12px }
@@ -224,7 +226,6 @@ iframe { width:100%; min-height:0; border:0; flex:1; background:white }
   .provider svg { width:16px; height:16px }
   #answer::placeholder { font-size:13px }
   .privacy,.file,footer button { font-size:12px }
-  .result-bar { padding-inline:9px }
 }
 @media (hover:hover) {
   #copy:hover,#ai-link:hover,.file:hover,footer button:hover,#render:hover { filter:brightness(1.14) }

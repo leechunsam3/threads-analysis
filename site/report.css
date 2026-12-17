@@ -1,0 +1,11 @@
+#portal-back { width:auto; gap:5px; white-space:nowrap; padding-inline:9px }
+.portal-notice { color:var(--muted); font-size:14px }
+@media(max-width:540px) {
+  #portal-back { font-size:12px; padding-inline:7px; min-height:34px }
+  #overview .tools { gap:6px }
+}
+@media(max-width:415px) {
+  #overview { flex-wrap:wrap; gap:7px; padding-bottom:2px }
+  #overview .tools { margin-left:auto; flex-wrap:wrap }
+  #period { margin-right:0 }
+}

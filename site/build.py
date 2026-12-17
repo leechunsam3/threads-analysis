@@ -2,6 +2,7 @@
 import base64
 import json
 from pathlib import Path
+import re
 import sys
 
 SITE = Path(__file__).resolve().parent
@@ -12,14 +13,30 @@ import render_dashboard as dashboard
 
 demo = json.loads((ROOT / "examples/demo.json").read_text(encoding="utf-8"))
 dashboard.validate(demo)
-report = dashboard.render_html(demo).replace('aria-label="실험 계획 닫기" autofocus', 'aria-label="실험 계획 닫기"')
+example = json.loads((ROOT / "examples/chunsam.json").read_text(encoding="utf-8"))
+dashboard.validate(example)
+assert not example["account"].get("privateReport")
+assert not example["account"].get("demo")
+assert all(not {"follows","visits"} & post.get("metrics", {}).keys() for post in example["posts"])
+
+report = dashboard.render_html(demo)
+report, print_buttons = re.subn(r'<button[^>]*id="print"[^>]*>.*?</button>',
+    '<button type="button" id="portal-back">← 시작 화면</button>', report)
+assert print_buttons == 1
+report, print_handlers = re.subn(r'^\s*\$\("#print"\)\.onclick=\(\)=>window\.print\(\);', '', report, flags=re.M)
+assert print_handlers == 1
+report = report.replace('aria-label="실험 계획 닫기" autofocus', 'aria-label="실험 계획 닫기"')
+report_css = (SITE / "report.css").read_text(encoding="utf-8")
+report_js = (SITE / "report.js").read_text(encoding="utf-8")
+report = report.replace("</head>", f"<style>{report_css}</style>\n</head>")
+report = report.replace("</body>", f"<script>{report_js}</script>\n</body>")
 rules = [
     line.partition("|")[2].rsplit("|", 1)[0].strip().replace(" | ", " — ")
     for line in (ROOT / "docs/writing-principles.md").read_text(encoding="utf-8").splitlines()
     if line.startswith("| ") and line.count("|") == 3 and not line.startswith(("| ---", "| 항목"))
 ]
 prompt = (SITE / "prompt.txt").read_text(encoding="utf-8").replace("{{RULES}}", "\n".join(rules))
-portal_data = json.dumps({"report": report, "demo": demo, "prompt": prompt}, ensure_ascii=False).replace("<", "\\u003c")
+portal_data = json.dumps({"report": report, "demo": demo, "example": example, "prompt": prompt}, ensure_ascii=False).replace("<", "\\u003c")
 icon = base64.b64encode((SKILL / "assets/threads-icon.svg").read_bytes()).decode("ascii")
 poster = base64.b64encode((SITE / "logo-preview.png").read_bytes()).decode("ascii")
 page = (SITE / "index.template.html").read_text(encoding="utf-8")
