@@ -29,9 +29,11 @@
    <div class="flow">
     <section id="saved-report" hidden aria-label="저장한 리포트">
      <div class="saved-summary"><strong>저장한 리포트</strong><span id="saved-account"></span></div>
-     <button id="new-report" type="button" class="text-link">새로 분석</button>
-     <button id="resume" type="button" class="primary">내 리포트 열기</button>
+     <button id="resume" type="button">내 리포트 열기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     </section>
+    <button id="new-report" type="button" class="primary" aria-controls="prepare-report" hidden>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>새로 분석하기
+    </button>
     <div id="prepare-report">
      <button class="primary" id="start-muse" type="button" data-provider="Muse" aria-haspopup="dialog" aria-controls="guide">
       <svg class="muse" viewBox="0 0 32 32" aria-hidden="true"><path id="muse-mark" d="M3 22C6 13 10 6 12 6c3 0-2 12-2 17C14 14 18 8 20 8c3 0-2 12-2 15 4-8 8-13 10-12 2 1-5 13 0 14"/></svg>Muse로 시작하기
@@ -45,10 +47,13 @@
        </svg>ChatGPT</button>
       <button type="button" data-provider="Claude" aria-haspopup="dialog" aria-controls="guide"><svg class="claude" viewBox="0 0 28 28" aria-hidden="true"><path d="m14 1 .1 13L21 3m4 4-11 7 13-1m-.8 6L14 14l8.8 10M17 27l-3-13-3.5 12.5M5 23l9-9-12 5m-1-6 13 1L3 7m5-4 6 11"/></svg>Claude</button>
      </div>
-     <button id="paste" type="button" aria-haspopup="dialog" aria-controls="guide">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/></svg>AI 답변 붙여넣기
-     </button>
     </div>
+    <button id="paste" type="button" aria-haspopup="dialog" aria-controls="guide">
+     <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="8" y="2" width="8" height="4" rx="1.5"/>
+      <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M12 10v8m-3.5-3.5L12 18l3.5-3.5"/>
+     </svg>AI 답변 붙여넣기
+    </button>
     <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></svg>리포트는 이 브라우저에만 저장돼요</p>
     <footer>
      <a class="follow-link" href="https://www.threads.com/intent/follow?username=leechunsam3" target="_blank" rel="noopener noreferrer">

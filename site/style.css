@@ -101,10 +101,14 @@ h1 { font-size:clamp(27px,9.6vw,42px); line-height:1.2; font-weight:900; letter-
 .muse { color:#244fee; stroke-width:3.6 }
 .gpt { stroke-width:2.3 }
 .claude { stroke-width:3.2; color:#ed865d }
-.alternatives { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:var(--space) 0 }
+.alternatives { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:var(--space) }
 .alternatives button { font-size:15px; background:#ffffff08; border:1px solid var(--hair) }
-#paste { margin:auto; min-height:44px; font-size:15px; color:var(--primary) }
-#paste svg { width:17px; height:17px }
+#paste {
+  margin:var(--space) 0 10px; width:100%; font-size:15px; color:var(--primary);
+  background:color-mix(in srgb,currentColor 7%,transparent);
+  border:1px solid color-mix(in srgb,currentColor 30%,transparent);
+}
+#paste svg { width:21px; height:21px }
 .privacy {
   display:flex; align-items:center; justify-content:center; gap:4px;
   margin:4px 0 var(--space); font-size:12px; color:#a9a4b6;
@@ -219,13 +223,15 @@ input::placeholder,textarea::placeholder { color:#a39eaf; font-size:14px }
   .guide-actions { padding-block:6px }
   .guide-actions button:not(.primary) { margin-top:0 }
 }
-#saved-report { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:center; padding:14px 16px; border:1px solid var(--hair); border-radius:15px; background:#191820 }
+#saved-report { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding:12px 14px; border:1px solid var(--hair); border-radius:15px; background:#191820; margin-bottom:18px }
 .saved-summary { display:grid; gap:3px; overflow:hidden; font-size:14px }
 #saved-account { color:var(--soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-#resume { min-height:44px; padding-inline:13px; border-radius:12px; font-size:14px }
-#new-report { justify-self:end; color:var(--soft); min-height:44px; padding:5px 0 }
-#new-report:not([hidden]) + #resume { grid-column:1/-1 }
-#saved-report:not([hidden]) { margin-bottom:18px }
+#resume {
+  display:flex; align-items:center; gap:3px; min-height:44px; padding:0 9px 0 13px;
+  background:#ffffff0d; border:1px solid var(--hair); border-radius:12px; font-size:14px; font-weight:700;
+}
+#resume svg { width:15px; height:15px }
+#new-report svg { width:21px; height:21px; stroke-width:2.5 }
 #result { height:100vh; height:100dvh; display:flex; flex-direction:column; background:#14121c }
 iframe { width:100%; min-height:0; border:0; flex:1; background:white }
 @media(min-width:561px) {
@@ -268,7 +274,8 @@ iframe { width:100%; min-height:0; border:0; flex:1; background:white }
   #start-muse { min-height:50px }
 }
 @media (hover:hover) {
-  .alternatives button:hover,#guide header button:hover { background:#ffffff13 }
+  .alternatives button:hover,#guide header button:hover,#resume:hover { background:#ffffff18 }
+  #paste:hover { background:color-mix(in srgb,currentColor 14%,transparent) }
   .primary:hover { background:#ffe3cc }
   .follow-link:hover { color:white }
   .follow-link:hover .heart { transform:rotate(0) scale(1.16) }

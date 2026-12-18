@@ -537,7 +537,7 @@ function readSavedReport() {
 function refreshSavedReport(preparing = false) {
   $("saved-report").hidden = !saved;
   $("prepare-report").hidden = Boolean(saved) && !preparing;
-  $("new-report").hidden = preparing;
+  $("new-report").hidden = !saved || preparing;
   if (saved) {
     $("saved-report").querySelector("strong").textContent = savedToBrowser ? "저장한 리포트" : "이번 탭의 리포트";
     $("saved-account").textContent = saved.data.account.handle;
