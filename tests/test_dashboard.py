@@ -67,10 +67,75 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             renderer.validate(self.data)
 
+    def test_report_without_post_links(self):
+        self.data["account"].pop("growthReview", None)
+        self.data["account"].pop("principles", None)
+        self.data["account"]["perception"]["example"] = {"label": "캡처에서 확인한 글"}
+        for post in self.data["posts"]:
+            post.pop("url")
+        renderer.validate(self.data)
+        self.assertIn("캡처에서 확인한 글", renderer.render_html(self.data))
+
     def test_duplicate_post_fails(self):
         self.data["posts"].append(self.data["posts"][0])
         with self.assertRaises(ValueError):
             renderer.validate(self.data)
+
+    def test_split_checklist_retains_evidence_and_advice(self):
+        account = self.data["account"]
+        account["method"] = [f"집계 기준 {i}" for i in range(13)]
+        account["branding"] = [{"label": f"근거 {i}", "insight": "관찰 내용"} for i in range(4)]
+        rows = []
+        for i in range(11):
+            for kind, status in [("gap", "fair"), ("keep", "excellent")]:
+                rows.append({"rule": f"원칙 {i}", "kind": kind, "status": status,
+                             "evidence": f"근거 {kind}", "advice": f"제안 {kind}",
+                             "example": {"label": "첫 글", "url": self.data["posts"][0]["url"]}})
+        rows.append({"rule": "다른 원칙", "status": "weak", "evidence": "관찰", "advice": "수정"})
+        account["principles"]["items"] = rows
+        renderer.validate(self.data)
+        checks = account["principles"]["items"]
+        self.assertEqual((len(account["method"]), len(account["branding"]), len(checks)), (13, 4, 12))
+        self.assertEqual(checks[-1], rows[-1])
+        self.assertEqual(checks[0]["advice"], "제안 keep 제안 gap")
+        self.assertEqual(checks[0]["status"], "fair")
+        for row in rows[:2]:
+            side = checks[0][row["kind"]]
+            for field in ("example", "evidence", "advice", "status"):
+                self.assertEqual(side[field], row[field])
+        renderer.validate(self.data)
+        self.assertEqual(account["principles"]["items"], checks)
+
+    def test_unverified_and_ambiguous_check_pairs(self):
+        keep = {"rule": "원칙", "kind": "keep", "status": "excellent", "evidence": "내용", "advice": "제안"}
+        gap = dict(keep, kind="gap", status="unverified")
+        for pair, status in [([keep, gap], "excellent"), ([keep, dict(gap, status="excellent")], "excellent"),
+                             ([dict(keep, status="unverified"), gap], "unverified")]:
+            merged, = renderer.merge_check_pairs(pair)
+            self.assertEqual(merged["status"], status)
+            self.assertEqual(merged["advice"], "제안")
+        for rows in [[keep, keep], [keep, gap, gap], [gap], [gap, dict(keep, rule="다른 원칙")]]:
+            self.assertEqual(renderer.merge_check_pairs(rows), rows)
+
+    def test_split_checklist_still_validates_example_urls(self):
+        row = {"rule": "원칙", "status": "fair", "evidence": "근거", "advice": "제안"}
+        bad_url = {"label": "다른 계정", "url": "https://www.threads.com/@another/post/abc"}
+        self.data["account"]["principles"]["items"] = [dict(row, kind="keep"), dict(row, kind="gap", example=bad_url)]
+        with self.assertRaises(ValueError):
+            renderer.validate(self.data)
+
+    def test_account_array_limits(self):
+        for name in ("method", "branding", "principles"):
+            for length in (0, 100, 101):
+                with self.subTest(name=name, length=length):
+                    data = json.loads(json.dumps(self.data))
+                    group, key = (data["account"]["principles"], "items") if name == "principles" else (data["account"], name)
+                    group[key] = [group[key][0]] * length
+                    if length == 100:
+                        renderer.validate(data)
+                    else:
+                        with self.assertRaises(ValueError):
+                            renderer.validate(data)
 
     def test_data_cannot_close_script(self):
         self.data["posts"][0]["title"] = "</script><script>bad()</script>"

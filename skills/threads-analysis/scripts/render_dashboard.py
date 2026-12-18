@@ -94,6 +94,45 @@ def validate_growth(review, post_ids, handle, checklist, demo=False):
         item["sourceUrls"] = [indexed[code] for code in dict.fromkeys(codes)]
 
 
+def merge_check_pairs(items):
+    """Some AI responses put a rule's strength and improvement in separate rows."""
+    groups = {}
+    for item in items:
+        groups.setdefault(item["rule"], []).append(item)
+
+    result = []
+    for item in items:
+        rule = item["rule"]
+        group = groups[rule]
+        if (len(group) != 2 or {row.get("kind") for row in group} != {"keep", "gap"}
+                or any("keep" in row or "gap" in row for row in group)):
+            result.append(item)
+            continue
+        if item is not group[0]:
+            continue
+        sides = {row["kind"]: row for row in group}
+        keep, gap = sides["keep"], sides["gap"]
+        status = keep["status"]
+        if status == "unverified":
+            status = gap["status"]
+        elif gap["status"] not in {status, "unverified"}:
+            status = "fair"
+        merged = {
+            "rule": rule,
+            "status": status,
+            "advice": " ".join(dict.fromkeys([keep["advice"], gap["advice"]])),
+        }
+        for kind, row in sides.items():
+            merged[kind] = {
+                key: row[key] for key in ("evidence", "example", "status", "advice") if key in row
+            }
+        sources = [url for row in group for url in row.get("sourceUrls", [])]
+        if sources:
+            merged["sourceUrls"] = list(dict.fromkeys(sources))
+        result.append(merged)
+    return result
+
+
 def validate(data):
     account = data["account"]
     strings(account, ("handle", "profile", "period", "observed", "headline"))
@@ -104,23 +143,24 @@ def validate(data):
     account["profile"] = threads_link(account["profile"], handle, demo=demo)
     if type(account.get("privateReport", False)) is not bool:
         raise ValueError("privateReport는 true 또는 false로 표시해 주세요.")
-    if not account.get("method") or not all(isinstance(line, str) and line.strip() for line in account["method"]):
-        raise ValueError("계정 분석 범위와 수치의 확인 시점을 적어 주세요.")
+    method = account.get("method")
+    if (not isinstance(method, list) or not 1 <= len(method) <= 100
+            or not all(isinstance(line, str) and line.strip() for line in method)):
+        raise ValueError("계정 분석 범위와 수치의 확인 시점을 1~100줄로 적어 주세요.")
 
     posts = data["posts"]
     if not posts:
         raise ValueError("확인한 원글이 한 편 이상 필요합니다.")
-    by_url = {}
     post_ids = set()
     for post in posts:
-        strings(post, ("title", "date", "category", "url"))
+        strings(post, ("title", "date", "category"))
         post["date"] = date.fromisoformat(post["date"]).isoformat()
-        post["url"] = threads_link(post["url"], handle, post=True, demo=demo)
-        post_id = post_code(post["url"])
-        if post_id in post_ids:
-            raise ValueError(f"같은 원글이 두 번 들어 있습니다. {post['url']}")
-        post_ids.add(post_id)
-        by_url[post["url"]] = post
+        if "url" in post:
+            post["url"] = threads_link(post["url"], handle, post=True, demo=demo)
+            post_id = post_code(post["url"])
+            if post_id in post_ids:
+                raise ValueError(f"같은 원글이 두 번 들어 있습니다. {post['url']}")
+            post_ids.add(post_id)
         if "role" in post and post["role"] not in POST_ROLES:
             raise ValueError("글의 역할은 info, empathy, invite, identity, humor 중 하나입니다.")
         check_metrics(post.get("metrics", {}), DASHBOARD_METRICS)
@@ -132,22 +172,24 @@ def validate(data):
                 post["metrics"] = dict(post.get("publicMetrics", {}))
         notes = post.get("analysis", {})
         if any(key not in NOTE_FIELDS or not isinstance(value, str) for key, value in notes.items()):
-            raise ValueError(f"글별 분석 항목을 확인해 주세요. {post['url']}")
+            raise ValueError(f"글별 분석 항목을 확인해 주세요. {post['title']}")
 
-    if not 1 <= len(account["branding"]) <= 3:
-        raise ValueError("브랜딩 근거는 1~3개를 적어 주세요.")
+    def validate_example(example):
+        strings(example, ("label",))
+        if "url" in example:
+            example["url"] = threads_link(example["url"], handle, post=True, demo=demo)
+
+    if not isinstance(account["branding"], list) or not 1 <= len(account["branding"]) <= 100:
+        raise ValueError("브랜딩 근거는 1~100개를 적어 주세요.")
     for item in account["branding"]:
         strings(item, ("label", "insight"))
         for example in item.get("examples", []):
-            strings(example, ("label", "url"))
-            example["url"] = threads_link(example["url"], handle, post=True, demo=demo)
+            validate_example(example)
     if "perception" in account:
         perception = account["perception"]
         strings(perception, ("headline", "insight", "feedback"))
         if "example" in perception:
-            example = perception["example"]
-            strings(example, ("label", "url"))
-            example["url"] = threads_link(example["url"], handle, post=True, demo=demo)
+            validate_example(perception["example"])
     if "direction" in account:
         direction = account["direction"]
         strings(direction, ("verdict", "assessment", "measure"))
@@ -164,8 +206,8 @@ def validate(data):
     if "principles" in account:
         review = account["principles"]
         strings(review, ("scope",))
-        if not 1 <= len(review["items"]) <= 12:
-            raise ValueError("글쓰기 원칙 체크리스트는 원칙을 1~12개 적어 주세요.")
+        if not isinstance(review["items"], list) or not 1 <= len(review["items"]) <= 100:
+            raise ValueError("글쓰기 원칙 체크리스트는 원칙을 1~100개 적어 주세요.")
         for item in review["items"]:
             strings(item, ("rule", "status", "advice"))
             if item["status"] not in CHECK_STATUSES:
@@ -180,9 +222,8 @@ def validate(data):
             for side in sides:
                 if "example" in side:
                     example = side["example"]
-                    strings(example, ("label", "url"))
+                    validate_example(example)
                     strings(example, tuple(key for key in ("context", "quote") if key in example))
-                    example["url"] = threads_link(example["url"], handle, post=True, demo=demo)
     if "recent" in account:
         recent = account["recent"]
         strings(recent, ("observed",))
@@ -205,6 +246,9 @@ def validate(data):
                 raise ValueError("최신 글 관찰값은 확인한 화면 표시를 문자열로 적어 주세요.")
     if "growthReview" in account:
         validate_growth(account["growthReview"], post_ids, handle, account.get("principles", {}).get("items", []), demo=demo)
+    if "principles" in account:
+        review = account["principles"]
+        review["items"] = merge_check_pairs(review["items"])
     categories = {post["category"] for post in posts}
     type_map = account.get("typeMap", {})
     if not isinstance(type_map, dict) or any(

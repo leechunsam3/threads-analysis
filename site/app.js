@@ -5,7 +5,7 @@ const marker = /(<script id="dataset" type="application\/json">)([\s\S]*?)(<\/sc
 const reportSource = JSON.parse(template.match(marker)[2]);
 const threadHosts = new Set(["threads.com","www.threads.com","threads.net","www.threads.net"]);
 const allowedMetrics = new Set(["views","likes","replies","reposts","quotes","shares","follows","visits"]);
-const aiLinks = {ChatGPT:"https://chatgpt.com/",Claude:"https://claude.ai/new",Gemini:"https://gemini.google.com/app"};
+const aiLinks = {ChatGPT:"https://chatgpt.com/",Claude:"https://claude.ai/new",Muse:$("ai-link").href};
 const scene = mountIntro();
 const storageKey = "threads-analysis:report:v1";
 let reportUrl = "";
@@ -56,12 +56,12 @@ function requireProfile() {
   }
 }
 
-function latestThirtyDays(now = new Date()) {
+function analysisPeriod(now = new Date()) {
   const calendar = new Intl.DateTimeFormat("en-CA", {
     timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit"
   });
   const parts = Object.fromEntries(calendar.formatToParts(now).map(({type,value}) => [type,value]));
-  const firstDay = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day - 29));
+  const firstDay = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day - 14));
   return firstDay.toISOString().slice(0,10) + " ~ " + parts.year + "-" + parts.month + "-" + parts.day;
 }
 
@@ -89,6 +89,9 @@ function resetPrompt() {
   $("copy").parentElement.classList.remove("copied");
   $("copy").querySelector("span").textContent="프롬프트 복사";
   $("manual").hidden=true;
+  $("guide-manual").hidden=true;
+  status("guide-status","");
+  if (guide.open) $("understood").textContent = nextLabels[guideStep];
   status("profile-status","");
   status("copy-status","");
 }
@@ -96,11 +99,67 @@ $("profile").addEventListener("input",resetPrompt);
 $("profile").onkeydown = event => {
   if (event.key==="Enter" && !event.isComposing) $("profile").blur();
 };
-$("help").onclick=()=>$("guide").showModal();
-$("dismiss").onclick=$("understood").onclick=()=>$("guide").close();
+const guide = $("guide");
+const guideSteps = [...guide.querySelectorAll(".guide-step")];
+const nextLabels = ["다음", "다음", "요청문 복사", "답변 입력하러 가기"];
+let guideStep = 0;
+function showStep(index) {
+  guideStep = index;
+  guideSteps.forEach((step, i) => { step.hidden = i !== index; });
+  $("guide-progress").value = index + 1;
+  $("guide-count").textContent = (index + 1) + " / " + guideSteps.length;
+  $("guide-prev").hidden = index === 0;
+  $("understood").textContent = nextLabels[index];
+  // Keep the profile, validation and autofill state in a single field.
+  const slot = index === 2 ? $("guide-profile") : $("profile-slot");
+  slot.append($("profile-entry"));
+  $("guide-manual").hidden = true;
+  status("guide-status","");
+  const body = guide.querySelector(".guide-body");
+  body.scrollTop = 0;
+  guideSteps[index].querySelector("h3").focus({preventScroll:true});
+}
+$("help").onclick = () => {
+  guide.showModal();
+  showStep(0);
+};
+$("dismiss").onclick = () => guide.close();
+guide.addEventListener("close", () => {
+  $("profile-slot").append($("profile-entry"));
+  guide.querySelectorAll("details").forEach(item => { item.open = false; });
+  $("source-manual").hidden = true;
+  status("source-status","");
+});
+$("guide-prev").onclick = () => showStep(guideStep - 1);
+$("understood").onclick = async () => {
+  if (guideStep === 3) {
+    guide.close();
+    $("answer").focus();
+    return;
+  }
+  if (guideStep === 2) {
+    const source = requireProfile();
+    if (!source) return;
+    if ($("prepare-report").hidden) refreshSavedReport(true);
+    const muse = document.querySelector('[name=ai][value=Muse]');
+    if (!muse.checked) {
+      muse.checked = true;
+      muse.dispatchEvent(new Event("change"));
+    }
+    if ($("guide-manual").hidden) {
+      const copied = await copyPrompt(source, $("guide-manual"), "guide-status");
+      if (!guide.open || guideStep !== 2) return;
+      if (!copied) {
+        $("understood").textContent = "복사했어요";
+        return;
+      }
+    }
+  }
+  showStep(guideStep + 1);
+};
 $("copy-source-guide").onclick=async () => {
   const material = [
-    "최근 30일 분석에 사용할 자료를 보내요. 아래 항목을 글마다 반복해요.",
+    "최근 15일 분석에 사용할 자료를 보내요. 아래 항목을 글마다 반복해요.",
     "프로필 주소\n",
     "원글 주소\n게시 날짜\n글 본문 또는 첨부한 캡처 번호\n확인한 반응 수치(있을 때만)\n",
     "이 자료에서 확인한 글만 분석해 주세요. 자료가 일부면 리포트에 분석 범위를 밝혀 주세요."
@@ -112,43 +171,58 @@ for (const provider of document.querySelectorAll("[name=ai]")) {
     resetPrompt();
     $("setup").dataset.theme = provider.value;
     scene.choose(provider.value);
-    $("guide-ai").textContent=provider.value + " 열기";
     $("ai-link").href = aiLinks[provider.value];
     $("ai-link").textContent = provider.value + " 열기 ↗";
   });
 }
 
-$("copy").onclick = async () => {
+async function copyPrompt(source, field, feedbackId) {
+  const postHint = source.post ? "\n- 이 원글부터 확인하고 기간 안에 쓴 글이면 포함해요. " + source.post : "";
+  const access = $("setup").dataset.theme === "Muse"
+    ? "Muse에 연결된 Threads 프로필이 요청한 계정과 일치하면 그 계정의 원글을 먼저 읽어요. 연결된 프로필이 다르면 요청한 공개 프로필만 확인해요."
+    : "사용할 수 있는 브라우저나 웹 검색으로 요청한 계정의 공개 프로필과 원글을 확인해요.";
+  const period = analysisPeriod();
+  const text = prompt.replaceAll("{{PROFILE}}",source.profile)
+    .replaceAll("{{HANDLE}}",new URL(source.profile).pathname.slice(1))
+    .replaceAll("{{TODAY}}",period.slice(-10))
+    .replaceAll("{{PERIOD}}",period)
+    .replace("{{ACCESS}}",access + postHint);
+  const feedback = await copy(text,"",field);
+  status(feedbackId,feedback);
+  if (feedback) return false;
+  $("copy").parentElement.classList.add("copied");
+  $("copy").querySelector("span").textContent="복사 완료";
+  scene.flash();
+  return true;
+}
+$("copy").onclick = () => {
   const source = requireProfile();
-  if (!source) return;
-  const postHint = source.post ? "\n먼저 이 글의 날짜와 본문을 확인하고 분석 기간에 포함되면 참고해요. " + source.post : "";
-  const text = prompt.replace("{{PROFILE}}",source.profile).replaceAll("{{PERIOD}}",latestThirtyDays()) + postHint;
-  const feedback = await copy(text,"");
-  status("copy-status",feedback);
-  if (!feedback) {
-    $("copy").parentElement.classList.add("copied");
-    $("copy").querySelector("span").textContent="복사 완료";
-    scene.flash();
-  }
+  if (source) return copyPrompt(source, $("manual"), "copy-status");
 };
 $("ai-link").addEventListener("click",event => {
   if (!requireProfile()) event.preventDefault();
 });
 
 function parse(text) {
-  const trimmed = text.trim().replace(/^\uFEFF/,"");
+  const trimmed = text.trim();
   if (!trimmed) throw new Error("AI가 준 결과를 먼저 붙여넣어 주세요.");
-  if (trimmed.length > 2000000) throw new Error("답변이 너무 길어요. 최근 30일에서 원글을 최대 30편으로 줄여 주세요.");
+  if (trimmed.length > 2000000) throw new Error("답변이 너무 길어요. 최근 15일에서 원글을 최대 30편으로 줄여 주세요.");
+  const payload = trimmed.startsWith("{") || trimmed.startsWith('"')
+    ? trimmed : (trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1] ?? trimmed).trim();
   try {
-    return JSON.parse(trimmed);
+    const parsed = JSON.parse(payload);
+    return typeof parsed === "string" ? JSON.parse(parsed) : parsed;
   } catch {
-    const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-    try {
-      if (!fenced) throw new Error();
-      return JSON.parse(fenced[1]);
-    } catch {
-      throw new Error("AI 답변에서 완성된 리포트 코드를 찾지 못했어요.");
+    const start = payload.indexOf("{");
+    const end = payload.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(payload.slice(start,end + 1));
+      } catch {
+        // An incomplete response must not replace the last working report.
+      }
     }
+    throw new Error("답변에서 완성된 리포트를 찾지 못했어요. 처음부터 마지막 닫는 괄호까지 복사해 주세요.");
   }
 }
 
@@ -172,6 +246,31 @@ function optionalText(value, key, result) {
   if (typeof value[key] === "string" && value[key].trim()) result[key] = value[key].trim();
 }
 
+// Some assistants return a separate observation for each side of one rule.
+function pairChecks(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const name = string(item?.rule,"원칙 이름");
+    if (!groups.has(name)) groups.set(name,[]);
+    groups.get(name).push(item);
+  }
+  const result = [];
+  for (const [rule,group] of groups) {
+    const keep = group.find(item => item.kind === "keep");
+    const gap = group.find(item => item.kind === "gap");
+    if (group.length !== 2 || !keep || !gap || group.some(row => row.keep || row.gap)) {
+      result.push(...group);
+      continue;
+    }
+    const grades = new Set([keep.status,gap.status]);
+    grades.delete("unverified");
+    const status = grades.size > 1 ? "fair" : [...grades][0] || "unverified";
+    const advice = [...new Set([keep.advice,gap.advice].filter(Boolean))].join(" ");
+    result.push({rule,status,advice,keep,gap});
+  }
+  return result;
+}
+
 function normalize(data) {
   object(data,"리포트");
   if (data.v !== undefined && data.v !== 1) throw new Error("이 리포트 형식의 버전을 확인해 주세요.");
@@ -179,48 +278,61 @@ function normalize(data) {
   const account = fields(input,"계정",["handle","profile","period","observed","headline"]);
   account.profile = threadURL(account.profile,account.handle);
   account.privateReport = input.privateReport === true;
-  account.method = list(input.method,"집계 기준",1,12).map(line => string(line,"집계 기준"));
+  const method = typeof input.method === "string" ? [input.method] : input.method;
+  account.method = list(method,"집계 기준",1,100).map(line => string(line,"집계 기준"));
   const posts = list(data.posts,"분석할 원글",1,1000).map((item,i) => {
     const label = (i+1) + "번째 글";
-    const post = fields(item,label,["title","date","category","url"]);
+    const post = fields(item,label,["title","date","category"]);
     const date = new Date(post.date);
     if (!/^\d{4}-\d\d-\d\d$/.test(post.date) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== post.date) {
       throw new Error(label + "의 날짜를 YYYY-MM-DD 형식으로 적어 주세요.");
     }
-    post.url = threadURL(post.url, account.handle,true);
+    if (item.url) post.url = threadURL(item.url,account.handle,true);
     optionalText(item,"excerpt",post);
     if (["info","empathy","invite","identity","humor"].includes(item.role)) post.role = item.role;
     post.metrics = {};
-    for (const [key,value] of Object.entries(object(item.metrics ?? item.publicMetrics ?? {},"반응 수치"))) {
-      if (value == null) continue;
+    for (const [key,raw] of Object.entries(object(item.metrics ?? item.publicMetrics ?? {},"반응 수치"))) {
+      if (raw == null || raw === "") continue;
+      const value = typeof raw === "string" && /^\d+(,\d{3})*$/.test(raw.trim()) ? Number(raw.replaceAll(",","")) : raw;
       if (!allowedMetrics.has(key) || !Number.isSafeInteger(value) || value < 0) {
-        throw new Error(label + "의 반응 수치는 확인한 정수만 넣어 주세요.");
+        throw new Error(label + "의 " + key + " 값을 확인해 주세요. 정확한 정수만 넣고 모르는 수치는 생략해 주세요.");
       }
       if (account.privateReport || !["follows","visits"].includes(key)) post.metrics[key] = value;
     }
-    if (item.analysis !== undefined) {
+    if (item.analysis != null) {
       const analysis = object(item.analysis,"글 분석");
       post.analysis = {};
       for (const key of ["hook","reader","observation","brand"]) optionalText(analysis,key,post.analysis);
     }
     return post;
   }).sort((a,b) => b.date.localeCompare(a.date));
-  const urls = new Set(posts.map(post => post.url));
-  if (urls.size !== posts.length) throw new Error("같은 원글이 두 번 들어 있어요.");
+  const linked = posts.filter(post => post.url);
+  const urls = new Set(linked.map(post => post.url));
+  if (urls.size !== linked.length) throw new Error("같은 원글이 두 번 들어 있어요.");
 
   function example(value,label="근거 글") {
-    const result = fields(value,label,["label","url"]);
-    result.url = threadURL(result.url,account.handle,true);
-    if (!urls.has(result.url)) throw new Error(label + "을 분석할 원글 목록에서도 확인할 수 있어야 해요.");
+    const result = fields(value,label,["label"]);
+    if (value.url) {
+      result.url = threadURL(value.url,account.handle,true);
+      if (!urls.has(result.url)) throw new Error(label + "을 분석할 원글 목록에서도 확인할 수 있어야 해요.");
+    }
     for (const key of ["context","quote"]) optionalText(value,key,result);
     return result;
   }
   function evidence(value) {
     const item = fields(value,"평가 근거",["evidence"]);
     if (value.example) item.example = example(value.example);
+    if (value.status != null) item.status = checkStatus(value.status);
+    optionalText(value,"advice",item);
     return item;
   }
-  account.branding = list(input.branding,"브랜딩 근거",1,3).map(item => {
+  function checkStatus(status) {
+    if (!["excellent","fair","weak","unverified","met","improve"].includes(status)) {
+      throw new Error("체크리스트의 status에는 excellent, fair, weak, unverified 중 하나를 적어 주세요.");
+    }
+    return status;
+  }
+  account.branding = list(input.branding,"브랜딩 근거",1,100).map(item => {
     const result = fields(item,"브랜딩 근거",["label","insight"]);
     if (item.examples) result.examples = list(item.examples,"브랜딩 사례",0,8).map(value=>example(value));
     return result;
@@ -241,14 +353,12 @@ function normalize(data) {
   const review = input.principles || input.billyReview;
   if (review) {
     account.principles = fields(review,"체크리스트",["scope"]);
-    account.principles.items = list(review.items,"체크리스트",1,12).map(item => {
+    account.principles.items = pairChecks(list(review.items,"체크리스트",1,100)).map(item => {
       const check = fields(item,"체크리스트",["rule","status","advice"]);
-      if (!["excellent","fair","weak","unverified","met","improve"].includes(check.status)) {
-        throw new Error("‘" + check.rule + "’의 평가 상태를 확인해 주세요.");
-      }
-      return item.keep || item.gap
-        ? {...check,keep:evidence(item.keep),gap:evidence(item.gap)}
-        : {...check,...evidence(item)};
+      checkStatus(check.status);
+      if (item.keep && item.gap) return {...check,keep:evidence(item.keep),gap:evidence(item.gap)};
+      const side = evidence(item.keep || item.gap || item);
+      return {...side,...check};
     });
   }
   if (input.growthReview) {
@@ -261,10 +371,11 @@ function normalize(data) {
       account.growthReview.decisions = list(growth.decisions,"운영 방향",0,8).map(item => {
         const decision = fields(item,"운영 방향",["kind","title","observation","action","metric"]);
         if (!["keep","change","test"].includes(decision.kind)) throw new Error("운영 방향의 의견 유형을 확인해 주세요.");
-        if (item.evidence) {
+        if (item.evidence?.length) {
           decision.evidence = list(item.evidence,"운영 방향의 근거",1,10).map(source=>{
-            const original = fields(source,"근거 글",["title","url"]);
-            return {title:original.title,url:example({label:original.title,url:original.url}).url};
+            const original = fields(source,"근거 글",["title"]);
+            if (source.url) original.url = example({label:original.title,url:source.url}).url;
+            return original;
           });
         }
         return decision;
@@ -360,12 +471,16 @@ window.addEventListener("message",event => {
 refreshSavedReport();
 
 function renderAnswer() {
-  if (!requireProfile()) return;
   $("repair").hidden = true;
   $("repair-manual").hidden = true;
   status("answer-status","");
   try {
     const data = normalize(parse($("answer").value));
+    if (!$("profile").value.trim()) {
+      $("profile").value = data.account.handle;
+      resetPrompt();
+    }
+    if (!requireProfile()) return;
     saveReport(data);
     $("answer").value = "";
     refreshSavedReport();
@@ -390,7 +505,7 @@ $("file").onchange = async event => {
   if (!file) return;
   event.target.value = "";
   try {
-    if (file.size > 4000000) throw new Error("파일이 너무 커요. 최근 30일에서 원글을 최대 30편으로 줄여 주세요.");
+    if (file.size > 4000000) throw new Error("파일이 너무 커요. 최근 15일에서 원글을 최대 30편으로 줄여 주세요.");
     $("answer").value = await file.text();
     renderAnswer();
   } catch (error) {

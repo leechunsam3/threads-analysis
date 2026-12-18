@@ -9,12 +9,12 @@ function mountIntro() {
   const tau = 2 * Math.PI;
   const clamp = (n, min=0, max=1) => Math.max(min, Math.min(n,max));
   const colors = {
-    ChatGPT: [[1,.244,.09],[.92,.125,.49],[.29,.18,1]],
+    Muse: [[1,.244,.09],[.92,.125,.49],[.29,.18,1]],
     Claude: [[1,.51,.025],[1,.105,.075],[.63,.05,.48]],
-    Gemini: [[.12,.99,.85],[.03,.37,1],[.63,.14,1]]
+    ChatGPT: [[.12,.99,.85],[.03,.37,1],[.63,.14,1]]
   };
-  const palette = colors.ChatGPT.map(c=>c.slice());
-  let target = colors.ChatGPT;
+  const palette = colors.Muse.map(c=>c.slice());
+  let target = colors.Muse;
   const touch = {x:0,y:0,aimX:0,aimY:0,yaw:0,speed:0};
   let width, height, density, center, size;
   let start = performance.now(), last = 0, burst = -5000, nextFrame = 0;

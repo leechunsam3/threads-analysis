@@ -1,5 +1,7 @@
 const input = JSON.parse(document.querySelector("#dataset").textContent);
 const {account, posts} = input;
+// Posts imported from screenshots can be compared even without permalinks.
+posts.forEach((post, index) => { post.key = post.url || "local-" + index; });
 const $ = selector => document.querySelector(selector);
 const make = (tag, className, text) => {
   const element = document.createElement(tag);
@@ -8,7 +10,7 @@ const make = (tag, className, text) => {
   return element;
 };
 const link = (label, href) => {
-  if (account.demo && new URL(href).hostname === "example.com") return make("span","sample-source",label);
+  if (!href || (account.demo && new URL(href).hostname === "example.com")) return make("span","sample-source",label);
   const element = make("a","",label);
   element.target="_blank";
   element.rel="noopener noreferrer";
@@ -74,7 +76,7 @@ function renderBranding() {
   perception.textContent = headline || account.headline;
   $("#takeaway").textContent=account.perception?.insight || "";
   $("#takeaway").hidden=!account.perception?.insight;
-  if (example && !account.demo) {
+  if (example?.url && !account.demo) {
     const source = link("대표 글",example.url);
     source.className = "brand-example";
     source.title = example.label; source.append(icon("out")); $(".cover-acts").append(source);
@@ -88,7 +90,7 @@ function renderBranding() {
   for (const part of account.branding) {
     const item = make("article");
     item.append(make("h3","",part.label),make("p","",part.insight));
-    const evidence = (part.examples || []).filter(source => source.url !== example?.url);
+    const evidence = (part.examples || []).filter(source => !source.url || source.url !== example?.url);
     if (evidence.length) {
       const links = make("div","brand-links");
       for (const source of evidence) links.append(link(source.label,source.url));
@@ -174,7 +176,8 @@ function renderChecklist() {
       ]) {
         const detail = make("dd");
         addCheckExample(detail,side);
-        notes.append(make("dt","",label),detail);
+        const sideGrade = states[legacyGrades[side.status] || side.status];
+        notes.append(make("dt","",sideGrade ? label + " · " + sideGrade : label),detail);
       }
       body.append(notes);
     } else {
@@ -371,12 +374,12 @@ function postDetail(post, index) {
   const measure = metric;
   const score = measure ? val(post,measure) : null;
   const entry = make("details",index === 0 && score > 0 ? "post-entry spotlight" : "post-entry");
-  entry.dataset.url = post.url;
-  entry.open = opened.has(post.url);
+  entry.dataset.key = post.key;
+  entry.open = opened.has(post.key);
   entry.addEventListener("toggle",() => {
     if (!entry.isConnected) return;
-    if (entry.open) opened.add(post.url);
-    else opened.delete(post.url);
+    if (entry.open) opened.add(post.key);
+    else opened.delete(post.key);
   });
   const summary = make("summary","disclosure-summary");
   const heading = make("span");
@@ -400,7 +403,7 @@ function postDetail(post, index) {
     }
   }
   if (notes.childElementCount) body.append(notes);
-  if(!account.demo)body.append(link("Threads 원글 보기",post.url));
+  if(post.url && !account.demo)body.append(link("Threads 원글 보기",post.url));
   entry.append(summary,body);
   return entry;
 }
@@ -1002,7 +1005,7 @@ function drawPairs(){
   axis.style.left=x(v)+"%";plot.append(axis);
  }
  const pins=postPickers.map(menu=>menu.key);
- const manual=pins.map(url=>rows.find(p=>p.url===url));
+ const manual=pins.map(id=>rows.find(p=>p.key===id));
  const preserve=plot.dataset.manual==="yes"&&manual.length===2&&manual.every(Boolean);
  if(!preserve)plot.dataset.manual="no";
  const chosen=preserve?manual:suggestPair(rows,key);
@@ -1031,7 +1034,7 @@ function drawPairs(){
   }
   for(const [i,p] of chosen.entries()){
    const col=$("#versus").children[i];
-   postPickers[i].set(p.url);
+   postPickers[i].set(p.key);
    const info=make("div","compare-copy");
    const summary=make("p","quiet",p.date.replaceAll("-",".")+" · "+p.category);
    const scores=make("p","compare-stats");
@@ -1039,7 +1042,7 @@ function drawPairs(){
    info.append(summary,scores);
    if(p.excerpt)info.append(make("blockquote","",p.excerpt));
    if(p.analysis?.observation||p.analysis?.hook)info.append(make("p","",p.analysis.observation||p.analysis.hook));
-   if(!account.demo)info.append(link("원글 보기",p.url));
+   if(p.url && !account.demo)info.append(link("원글 보기",p.url));
    col.querySelector(".compare-copy")?.remove();col.append(info);
    play(info,{opacity:.38,transform:"translateY(3px)"},{opacity:1,transform:"none"},210);
   }
@@ -1052,13 +1055,13 @@ function drawPairs(){
  }
  $("#pair-scope").textContent=rows.length+"편 · 점을 눌러 글 선택";
  $("#versus").replaceChildren();
- const choices=rows.map(p=>({key:p.url,title:p.title,detail:p.date.replaceAll("-",".")+" · "+p.category}));
+ const choices=rows.map(p=>({key:p.key,title:p.title,detail:p.date.replaceAll("-",".")+" · "+p.category}));
  for(let i=0;i<2;i++){
   const col=make("div"),name="AB"[i],heading=make("div","pair-heading");
   const menu=make("div");
   menu.id="pair-post-"+name;
   postPickers.push(picker(menu,"비교할 글 "+name,choices,
-    url=>pick(rows.find(p=>p.url===url),i),true));
+    id=>pick(rows.find(p=>p.key===id),i),true));
   heading.append(make("b","marker",name),menu);
   col.append(heading);$("#versus").append(col);
  }
@@ -1067,7 +1070,7 @@ function drawPairs(){
  for(const p of rows){
   const btn=make("button","point");
   btn.type="button";btn.tabIndex=-1;
-  btn.dataset.key=p.url;
+  btn.dataset.key=p.key;
   btn.style.left=x(p.metrics.views)+"%";
   btn.style.bottom=100*val(p,key)/(3*yStep)+"%";
   btn.style.setProperty("--paint",paint(indices.get(p.category)));
@@ -1075,8 +1078,8 @@ function drawPairs(){
   btn.setAttribute("aria-label",text);hoverInfo(btn,text);
   btn.onclick=()=>{if(!chosen.includes(p))pick(p,next);showTip(btn,text)};
   plot.append(btn);buttons.push(btn);
-  if(prev.has(p.url)&&rows.length<600){
-   const dy=(parseFloat(btn.style.bottom)-prev.get(p.url))*height/100;
+  if(prev.has(p.key)&&rows.length<600){
+   const dy=(parseFloat(btn.style.bottom)-prev.get(p.key))*height/100;
    if(Math.abs(dy)>1)play(btn,{transform:"translate(-50%,calc(50% + "+dy+"px))"},{transform:"translate(-50%,50%)"},430);
   }
  }
