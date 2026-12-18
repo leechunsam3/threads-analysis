@@ -148,7 +148,11 @@ body:has(#guide[open]) { overflow:hidden }
 .guide-step { animation:rise .3s var(--motion) }
 @keyframes rise { from { transform:translateY(10px); opacity:.35 } }
 .guide-step h3 { font-size:clamp(22px,6.4vw,28px); line-height:1.26; margin:0 0 10px; letter-spacing:-.048em; outline:0 }
-.guide-step p:not(.feedback) { color:#ceccd7; line-height:1.6; font-size:16px }
+.guide-step p:not(.feedback),.connect-steps { color:#ceccd7; line-height:1.6; font-size:16px }
+.connect-steps { margin:12px 0 0; padding-left:1.4em }
+.connect-steps li + li { margin-top:8px }
+.connect-steps li::marker { color:var(--tint); font-weight:700 }
+.connect-steps strong { color:var(--paper) }
 .guide-step a,.guide-step summary,#copy-source-guide,.file {
   font-size:15px; font-weight:700; min-height:44px; color:var(--tint); cursor:pointer;
 }
@@ -204,7 +208,7 @@ input::placeholder,textarea::placeholder { color:#a39eaf; font-size:14px }
 #guide #answer { margin:0; height:clamp(106px,22dvh,196px) }
 @media(max-height:680px) {
   .guide-art { height:116px }
-  .guide-step p:not(.feedback) { font-size:15px }
+  .guide-step p:not(.feedback),.connect-steps { font-size:15px }
   .guide-actions { padding-block:9px 12px }
   .guide-actions .primary { min-height:48px }
 }

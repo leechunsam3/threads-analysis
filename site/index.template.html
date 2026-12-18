@@ -71,27 +71,32 @@
    <span id="guide-count" aria-live="polite"></span>
    <button id="dismiss" aria-label="닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </header>
-  <progress id="guide-progress" aria-label="안내 진행 단계" value="1" max="4"></progress>
+  <progress id="guide-progress" aria-label="안내 진행 단계" value="1" max="3"></progress>
   <div class="guide-body">
    <section class="guide-step" data-action="로그인했어요">
     <div class="guide-art" aria-hidden="true">
      <svg class="tile muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
     </div>
     <h3 tabindex="-1">Muse에 로그인해요</h3>
-    <p>Threads에 쓰는 Meta 계정으로 Muse에 로그인한 뒤 여기로 돌아오세요.</p>
-    <a href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 ↗</a>
+    <p>Threads에 쓰는 Meta 계정으로 Muse에 로그인한 뒤 이 화면으로 돌아오세요.</p>
+    <a id="muse-login" href="https://muse.ai/chat" target="_blank" rel="noopener noreferrer">Muse 열기 ↗</a>
    </section>
-   <section class="guide-step" data-action="내 계정을 확인했어요" hidden>
+   <section class="guide-step" data-action="분석 요청문 복사" hidden>
     <div class="guide-art" aria-hidden="true">
      <svg class="tile muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
      <svg class="connector" viewBox="0 0 24 24"><path d="M9 15l6-6m-5-1 2-2a4.2 4.2 0 0 1 6 6l-2 2m-2 2-2 2a4.2 4.2 0 0 1-6-6l2-2"/></svg>
      <span class="tile threads"><img src="__PORTAL_ICON__" alt=""></span>
     </div>
-    <h3 tabindex="-1">Threads 연결을 확인해요</h3>
-    <p>Muse와 Threads가 같은 계정 센터에 있으면 자동으로 연결돼요. 프로필 목록에서 내 Threads 계정을 확인하세요.</p>
+    <h3 tabindex="-1">내 Threads를 연결해요</h3>
+    <p>Muse와 Threads가 같은 계정 센터에 있으면 자동으로 연결돼요.</p>
+    <ol class="connect-steps">
+     <li>계정 센터에서 <strong>프로필</strong>을 열고 내 Threads 계정이 있는지 확인하세요.</li>
+     <li>Muse의 <strong>설정 → 커넥터</strong>에서 Threads 연결을 확인하고 돌아오세요.</li>
+    </ol>
     <a href="https://accountscenter.threads.com/" target="_blank" rel="noopener noreferrer">계정 센터 열기 ↗</a>
     <details><summary>내 계정이 안 보여요</summary>
-     <p>Threads 앱의 프로필 메뉴에서 계정 센터를 열어 보세요. 거기에 표시된 계정으로 Muse에 다시 로그인해요.</p>
+     <p>Threads 앱의 프로필 메뉴에서 <strong>계정 센터</strong> 또는 <strong>Meta 계정</strong>을 열어 보세요. 여기에 표시된 계정으로 Muse에 다시 로그인하세요.</p>
+     <a href="https://www.meta.com/ko-kr/help/superintelligence/1687253048996149/" target="_blank" rel="noopener noreferrer">Meta 연결 안내 ↗</a>
     </details>
    </section>
    <section class="guide-step" data-action="분석 요청문 복사" hidden>
@@ -104,8 +109,6 @@
      <input id="profile" aria-labelledby="profile-title" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 Threads 링크" aria-describedby="profile-status">
     </label>
     <p id="profile-status" class="feedback" role="status"></p>
-    <p class="feedback" id="guide-status" role="status"></p>
-    <textarea id="guide-manual" rows="3" aria-label="직접 복사할 분석 요청문" readonly hidden></textarea>
    </section>
    <section class="guide-step" data-action="답변 붙여넣기" hidden>
     <div class="guide-art" aria-hidden="true">
@@ -140,11 +143,12 @@
     <button class="text-link" id="repair" type="button" hidden>AI에 보낼 수정 요청 복사</button>
     <textarea id="repair-manual" rows="3" aria-label="복사할 수정 요청" readonly hidden></textarea>
    </section>
+   <p class="feedback" id="guide-status" role="status"></p>
+   <textarea id="guide-manual" rows="3" aria-label="직접 복사할 분석 요청문" readonly hidden></textarea>
   </div>
   <div class="guide-actions">
    <button id="understood" type="button" class="primary"></button>
-   <button id="skip" type="button" hidden>이미 연결했어요</button>
-   <button id="restart" type="button" hidden>연결 방법 다시 보기</button>
+   <button id="skip" type="button" hidden>이미 연결했다면 요청문 복사</button>
    <button id="recopy" type="button" hidden>요청문 다시 복사</button>
   </div>
  </dialog>
