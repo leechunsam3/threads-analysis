@@ -83,11 +83,42 @@
           "advice": "기사에 의견을 붙일 때 첫 줄에 사업 이름이나 쟁점을 함께 적어 보세요.",
           "sourceUrls": [
             "https://www.threads.com/@billy___ssam/post/DcI5zjZmQFp"
-          ]
+          ],
+          "tally": {
+            "clear": 4,
+            "partial": 1,
+            "blocked": 2
+          }
+        },
+        {
+          "rule": "한 글의 핵심 메시지",
+          "status": "excellent",
+          "tally": {
+            "clear": 5,
+            "partial": 1,
+            "blocked": 0
+          },
+          "keep": {
+            "example": {
+              "label": "경매 흐름을 한 단지의 사례로 읽기",
+              "url": "https://www.threads.com/@leechunsam3/post/DgqqFqPE-8V",
+              "context": "금리 부담으로 경매가 늘어난 상황을 다룬 글이에요."
+            },
+            "evidence": "경매 건수에 이어 한 단지의 낙찰가를 보여 줘서, 같은 금리가 누군가에게는 기회가 된다는 말이 구체적으로 와닿아요."
+          },
+          "gap": {
+            "example": {
+              "label": "정비사업 갈등을 조합원 비용으로 읽기",
+              "url": "https://www.threads.com/@leechunsam3/post/DhDWJ2HGAOI",
+              "context": "정비사업이 늦어지면서 조합원이 매달 내는 이자를 짚은 글이에요."
+            },
+            "evidence": "이자 부담과 착공을 서둘러야 하는 이유를 독자가 직접 연결해야 해요."
+          },
+          "advice": "숫자를 적은 뒤 그 숫자가 독자의 선택을 어떻게 바꾸는지 한 줄로 덧붙여 보세요."
         },
         {
           "rule": "현장 묘사의 구체성",
-          "status": "excellent",
+          "status": "unverified",
           "keep": {
             "example": {
               "label": "비 오는 날 걸어 본 산본 래미안 하이어스",
@@ -102,16 +133,21 @@
               "url": "https://www.threads.com/@leechunsam3/post/DgjX2tWI8E1",
               "context": "출퇴근 단서와 함께 임장 동네를 맞혀 보라고 한 글이에요."
             },
-            "evidence": "직접 확인한 생활 정보가 궁금한 사람은 다음 글을 찾아야 해요."
+            "evidence": "동네를 맞히는 퀴즈에서는 출퇴근이 괜찮다고 했지만, 이동 시간은 알기 어려워요."
           },
           "advice": "직접 걸은 동선과 불편한 지점을 함께 남기는 방식을 다음 지역에도 이어가 보세요.",
           "sourceUrls": [
             "https://www.threads.com/@billy___ssam/post/DcdvyWdGQm1"
-          ]
+          ],
+          "tally": {
+            "clear": 1,
+            "partial": 1,
+            "blocked": 0
+          }
         },
         {
           "rule": "질문의 답변 범위",
-          "status": "fair",
+          "status": "unverified",
           "keep": {
             "example": {
               "label": "출퇴근 단서로 임장 동네 맞히기",
@@ -131,13 +167,23 @@
           "advice": "출퇴근이나 역 접근성처럼 한 가지 비교 기준을 먼저 제시하고 경험을 물어보세요.",
           "sourceUrls": [
             "https://www.threads.com/@billy___ssam/post/DgQy28UE7N_"
-          ]
+          ],
+          "tally": {
+            "clear": 1,
+            "partial": 1,
+            "blocked": 0
+          }
         },
         {
           "rule": "발행 실험 기록",
           "status": "unverified",
           "evidence": "공개 원글에서 실험 조건과 비교 시점을 확인하기 어려워요.",
-          "advice": "비슷한 임장 글 두 편에서 질문의 조건 하나만 달리하고, 같은 시점의 독자 답글을 비교해 보세요."
+          "advice": "비슷한 임장 글 두 편에서 질문의 조건 하나만 달리하고, 같은 시점의 독자 답글을 비교해 보세요.",
+          "tally": {
+            "clear": 0,
+            "partial": 0,
+            "blocked": 0
+          }
         }
       ]
     },

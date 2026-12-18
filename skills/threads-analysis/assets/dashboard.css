@@ -95,6 +95,11 @@ details+details,#repeat-evidence:not([hidden])+#role-mix,footer{border-top:1px s
 .check-entry summary:after,.post-entry summary:after{margin-left:5px}
 .check-entry summary .ico{color:var(--muted);width:18px;height:18px}
 #check-scope{margin-top:10px}
+.check-guide summary{font-size:13px;min-height:44px;width:fit-content}
+.check-guide p{font-size:13px;line-height:1.7;color:var(--body)}
+.check-guide p+p{margin-top:6px}
+.check-breakdown{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:16px;font-size:13px;font-weight:600;color:var(--body);font-variant-numeric:tabular-nums}
+.check-breakdown span:first-child{color:var(--main);font-weight:800}
 .check-detail,.entry-detail,.growth-detail,.guide-entry dl,.repeat-body{padding:22px 24px;border-radius:12px;background:var(--wash);margin:0 0 16px;line-height:1.75;color:var(--body)}
 dl:not(.direction-plan){display:grid;grid-template-columns:100px minmax(0,1fr);gap:16px}
 dl.check-evidence{display:block}

@@ -12,6 +12,12 @@ Threads 계정 {{PROFILE}}의 최근 15일 원글을 분석해요. 독자가 이
 
 {{RULES}}
 
+### 원칙별 판정
+
+1. posts에 넣을 글을 먼저 정해요. 원칙마다 적용할 수 있고 근거가 보이는 글만 한 편씩 세요. 현장 묘사는 현장 글, 비교는 비교 글, 판단 변화는 재고한 경험, 질문은 답을 구한 글, 후속 연결은 연재·예고에서만 봐요. 확인 못 한 사진·이어쓰기, 독자 반응이나 실험 기록은 감점하지 말고 대상에서 빼요. 좋아요만으로 답글이나 의도를 추정하지 않아요.
+2. 각 글을 한 번만 분류해 tally에 편수를 적어요. clear는 독자가 바로 이해하거나 실행할 수 있어요. partial은 단서가 부족해도 글 안에서 짐작할 수 있어요. blocked는 핵심 정보가 빠져 이해하거나 실행하기 어려워요. 예를 들어 첫 줄만으로 주제가 보이면 clear, 본문을 읽어야 알면 partial, 끝까지 읽어도 이전 글이 필요하면 blocked예요.
+3. 세 값은 0 이상의 정수이고 합계는 해당 원칙의 대상 편수예요. 합계가 posts 개수를 넘으면 다시 세요. 3편 미만이면 unverified예요. 그 외에는 clear 70% 이상이면서 blocked 10% 이하면 excellent, blocked 40% 이상이면 weak, 나머지는 fair예요. 반올림하지 마세요. 강점과 보완점이 함께 있어도 편수로 판정하고 비율을 맞추려고 등급을 바꾸지 마세요.
+
 한국어 해요체로 써요. 사례마다 글의 상황을 먼저 짚고, 독자가 읽고 어떤 생각이나 행동을 할지 설명해요. 수치로 확인한 사실과 예상되는 인상을 구분해요. 표본이 작으면 해당 글에 한정해요.
 
 ### 필수 출력 형식
@@ -34,8 +40,8 @@ Threads 계정 {{PROFILE}}의 최근 15일 원글을 분석해요. 독자가 이
     "principles": {
       "scope": "검토한 원글의 범위와 편수",
       "items": [
-        {"rule": "핵심 독자의 명확성", "status": "fair", "keep": {"evidence": "독자를 구체적으로 드러낸 사례"}, "gap": {"evidence": "대상이 모호했던 사례"}, "advice": "다음 글에서 할 일"},
-        {"rule": "첫 문장의 맥락", "status": "excellent", "evidence": "상황과 판단 근거", "advice": "이어갈 방식"}
+        {"rule": "핵심 독자의 명확성", "tally": {"clear": 8, "partial": 1, "blocked": 1}, "status": "excellent", "keep": {"evidence": "독자를 구체적으로 드러낸 사례"}, "gap": {"evidence": "대상이 모호했던 사례"}, "advice": "다음 글에서 할 일"},
+        {"rule": "첫 문장의 맥락", "tally": {"clear": 3, "partial": 3, "blocked": 4}, "status": "weak", "evidence": "상황과 판단 근거", "advice": "바꿀 방식"}
       ]
     },
     "growthReview": {
@@ -54,6 +60,6 @@ Threads 계정 {{PROFILE}}의 최근 15일 원글을 분석해요. 독자가 이
 - posts는 1~30개예요. 각 글의 title, date, category는 필수예요. 같은 유형에는 같은 이름을 써요. url은 같은 계정의 실제 원글 HTTPS 주소만 한 번씩 넣고 모르면 키를 생략해요. 주소나 게시물 코드를 만들지 마세요. excerpt와 analysis는 대표 글 3~5편에만 넣어요. 글이 적으면 확인한 만큼 써요.
 - metrics는 객체예요. views, likes, replies, reposts, quotes, shares 중 확인된 값만 0 이상의 정수로 적어요. 쉼표, 단위, 따옴표 없이 적고 실제 0일 때만 0을 써요. 모르면 {}로 둬요. 소유자가 직접 제공한 글별 인사이트에 한해 follows, visits를 추가하고 account.privateReport를 true로 표시해요.
 - principles.items는 위 원칙 이름을 rule에 그대로 써서 원칙당 한 번씩, 총 12개로 만들어요. 각 항목에 status와 advice를 하나씩 넣어요. 강점과 보완점이 함께 있으면 같은 항목 안에 keep과 gap을 둘 다 넣어요. 한쪽만 확인되면 evidence 문자열 하나만 넣어요. 강점과 보완점을 별도 항목으로 나누거나 항목에 kind를 넣지 마세요.
-- status는 excellent(강점 반복), fair(혼재), weak(보완점 반복), unverified(자료 부족) 중 하나예요. 자료가 부족하면 evidence에 이유를 적어요. 근거가 있는 운영 제안만 decisions에 1~3개 넣고 kind는 keep, change, test 중에서 골라요.
+- 각 원칙의 tally는 예시 숫자를 지우고 실제로 분류한 편수를 넣어요. 평가할 자료가 없으면 세 값 모두 0으로 두고 evidence에 이유를 적어요. 근거가 있는 운영 제안만 decisions에 1~3개 넣고 kind는 keep, change, test 중에서 골라요.
 - 선택 항목으로 perception, 체크리스트의 단일 근거 항목, keep, gap에 example을 추가할 수 있어요. 형식은 {"label":"글 제목","url":"posts에 들어 있는 원글 주소","context":"사례의 상황","quote":"실제 원문 일부"}예요. label은 posts의 title과 맞춰요. 정확한 원문이 없으면 quote를, 링크가 없으면 url만 생략해요. decisions의 선택 항목 evidence는 [{"title":"글 제목","url":"posts에 들어 있는 원글 주소"}] 형식이에요. 링크가 없으면 이 배열을 생략해요.
 - 답변 전에 JSON 문법, 배열 개수, 중복 원칙과 원글, 사례 링크를 점검해요. 길어지면 부가 설명과 선택 항목을 줄여 모든 괄호를 닫고 한 번에 출력해요.

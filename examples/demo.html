@@ -104,6 +104,11 @@ details+details,#repeat-evidence:not([hidden])+#role-mix,footer{border-top:1px s
 .check-entry summary:after,.post-entry summary:after{margin-left:5px}
 .check-entry summary .ico{color:var(--muted);width:18px;height:18px}
 #check-scope{margin-top:10px}
+.check-guide summary{font-size:13px;min-height:44px;width:fit-content}
+.check-guide p{font-size:13px;line-height:1.7;color:var(--body)}
+.check-guide p+p{margin-top:6px}
+.check-breakdown{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:16px;font-size:13px;font-weight:600;color:var(--body);font-variant-numeric:tabular-nums}
+.check-breakdown span:first-child{color:var(--main);font-weight:800}
 .check-detail,.entry-detail,.growth-detail,.guide-entry dl,.repeat-body{padding:22px 24px;border-radius:12px;background:var(--wash);margin:0 0 16px;line-height:1.75;color:var(--body)}
 dl:not(.direction-plan){display:grid;grid-template-columns:100px minmax(0,1fr);gap:16px}
 dl.check-evidence{display:block}
@@ -1355,7 +1360,19 @@ function renderChecklist() {
   $("#check-scope").textContent = reviewItems.scope;
   $("#check-count").textContent=reviewItems.items.length+"개 항목";
   if(!(account.growthReview?.sources?.length || account.billyReview))$("#check-title").textContent="글쓰기 원칙 체크리스트";
-  for (const {rule,status,evidence,advice,example,keep,gap,sourceUrls} of reviewItems.items) {
+  const counted = reviewItems.items.some(item => "tally" in item);
+  const paired = reviewItems.items.some(item => !("tally" in item) && item.keep?.status && item.gap?.status);
+  if (counted || paired) {
+    const guide = make("details","check-guide");
+    guide.append(make("summary","","도장 기준"));
+    if (counted) {
+      guide.append(make("p","","각 원칙에 해당하는 글만 세요. 3편 미만이면 평가를 보류해요."),
+        make("p","","우수는 충족이 70% 이상이고 전달이 어려운 글이 10% 이하일 때예요. 전달이 어려운 글이 40% 이상이면 미흡, 나머지는 보통이에요."));
+    }
+    if (paired) guide.append(make("p","","편수 없이 두 사례만 평가한 항목은 보통과 우수가 만나면 우수, 보통과 미흡은 미흡으로 표시해요. 우수와 미흡이 맞서면 보통으로 보고, 보류한 사례는 제외해요."));
+    $("#check-scope").after(guide);
+  }
+  for (const {rule,status,evidence,advice,example,keep,gap,sourceUrls,tally} of reviewItems.items) {
     const item = make("details","check-entry");
     item.name = "writing-principle";
     const heading = make("summary","disclosure-summary");
@@ -1364,6 +1381,20 @@ function renderChecklist() {
     const stampClass = grade === "unverified" ? "" : " stamp";
     item.dataset.grade = grade;
     heading.append(icon(ruleIcon(rule)), make("span","",rule),make("span","check-status " + grade + stampClass,states[grade]));
+    if (tally) {
+      const {clear,partial,blocked} = tally;
+      const n = clear + partial + blocked;
+      const breakdown = make("div","check-breakdown");
+      for (const label of ["대상 "+n+"편","충족 "+clear,"일부 충족 "+partial,"전달 어려움 "+blocked]) {
+        breakdown.append(make("span","",label));
+      }
+      if (n < 3) breakdown.append(make("span","","3편부터 평가해요"));
+      body.append(breakdown);
+    } else if (tally === null) {
+      body.append(make("p","check-breakdown","편수가 맞지 않아 평가를 보류했어요."));
+    } else if (keep?.status && gap?.status) {
+      body.append(make("p","check-breakdown","사례 기준 · 전체 편수 미집계"));
+    }
     if (keep && gap) {
       const notes = make("dl","check-evidence");
       for (const [label,side] of [
@@ -1373,7 +1404,7 @@ function renderChecklist() {
       ]) {
         const detail = make("dd");
         addCheckExample(detail,side);
-        const sideGrade = states[legacyGrades[side.status] || side.status];
+        const sideGrade = tally === undefined && states[legacyGrades[side.status] || side.status];
         notes.append(make("dt","",sideGrade ? label + " · " + sideGrade : label),detail);
       }
       body.append(notes);

@@ -98,7 +98,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual((len(account["method"]), len(account["branding"]), len(checks)), (13, 4, 12))
         self.assertEqual(checks[-1], rows[-1])
         self.assertEqual(checks[0]["advice"], "제안 keep 제안 gap")
-        self.assertEqual(checks[0]["status"], "fair")
+        self.assertEqual(checks[0]["status"], "excellent")
         for row in rows[:2]:
             side = checks[0][row["kind"]]
             for field in ("example", "evidence", "advice", "status"):
@@ -106,10 +106,49 @@ class ReportTests(unittest.TestCase):
         renderer.validate(self.data)
         self.assertEqual(account["principles"]["items"], checks)
 
+    def test_tally_uses_applicable_posts_and_survives_reload(self):
+        cases = [(7, 2, 1, "excellent"), (8, 1, 1, "excellent"), (7, 1, 2, "fair"),
+                 (6, 4, 0, "fair"), (6, 0, 4, "weak"), (0, 3, 0, "fair"),
+                 (0, 0, 3, "weak"), (3, 0, 0, "excellent"), (0, 0, 2, "unverified"),
+                 (2, 0, 0, "unverified"), (0, 0, 0, "unverified")]
+        review = self.data["account"]["principles"]
+        review["items"] = [
+            {"rule": str(i), "status": "fair", "advice": "제안", "evidence": "내용",
+             "tally": {"clear": a, "partial": b, "blocked": c}}
+            for i, (a, b, c, _) in enumerate(cases)]
+        for _ in range(2):
+            renderer.validate(self.data)
+            self.assertEqual([row["status"] for row in review["items"]], [case[-1] for case in cases])
+
+    def test_bad_count_only_defers_affected_rule(self):
+        review = self.data["account"]["principles"]
+        review["items"] = [
+            {"rule": str(i), "advice": "제안", "evidence": "내용", "tally": tally}
+            for i, tally in enumerate([{}, None, "3", *[
+                {"clear": n, "partial": 0, "blocked": 0}
+                for n in (True, -1, 1.5, "3", len(self.data["posts"])+1, 3)]])]
+        for _ in range(2):
+            renderer.validate(self.data)
+            self.assertTrue(all(row["status"] == "unverified" and row["tally"] is None
+                                for row in review["items"][:-1]))
+            self.assertEqual(review["items"][-1]["status"], "excellent")
+
+    def test_saved_case_grades_and_explicit_totals(self):
+        review = self.data["account"]["principles"]
+        row = {"rule": "원칙", "status": "fair", "advice": "제안",
+               "keep": {"status": "fair", "evidence": "강점"},
+               "gap": {"status": "weak", "evidence": "보완"}}
+        review["items"] = [row, dict(row, rule="집계", tally=dict(clear=3, partial=0, blocked=0)),
+                           dict(row, rule="기존", keep={"evidence":"사례"}, gap={"evidence":"보완"})]
+        renderer.validate(self.data)
+        self.assertEqual([c["status"] for c in review["items"]], ["weak", "excellent", "fair"])
+
     def test_unverified_and_ambiguous_check_pairs(self):
         keep = {"rule": "원칙", "kind": "keep", "status": "excellent", "evidence": "내용", "advice": "제안"}
         gap = dict(keep, kind="gap", status="unverified")
         for pair, status in [([keep, gap], "excellent"), ([keep, dict(gap, status="excellent")], "excellent"),
+                             ([keep, dict(gap, status="weak")], "fair"),
+                             ([dict(keep, status="improve"), dict(gap, status="weak")], "weak"),
                              ([dict(keep, status="unverified"), gap], "unverified")]:
             merged, = renderer.merge_check_pairs(pair)
             self.assertEqual(merged["status"], status)

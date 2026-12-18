@@ -94,6 +94,41 @@ def validate_growth(review, post_ids, handle, checklist, demo=False):
         item["sourceUrls"] = [indexed[code] for code in dict.fromkeys(codes)]
 
 
+def case_grade(a, b):
+    """Compatibility for reports with two case grades and no post counts."""
+    aliases = {"met": "excellent", "improve": "fair"}
+    grades = {aliases.get(s, s) for s in (a, b)}
+    high, low = "excellent" in grades, "weak" in grades
+    if high != low:
+        return "excellent" if high else "weak"
+    return "fair" if high or "fair" in grades else "unverified"
+
+
+def grade_check(item, post_count):
+    if "tally" not in item:
+        a, b = (item.get(side, {}).get("status") for side in ("keep", "gap"))
+        if a and b:
+            item["status"] = case_grade(a, b)
+        return
+    counts = item["tally"] if isinstance(item["tally"], dict) else {}
+    keys = ("clear", "partial", "blocked")
+    values = [counts.get(key) for key in keys]
+    if any(type(v) is not int or v < 0 for v in values) or sum(values) > post_count:
+        item.update(tally=None, status="unverified")
+        return
+    item["tally"] = dict(zip(keys, values))
+    clear, partial, blocked = values
+    n = clear + partial + blocked
+    if n < 3:
+        item["status"] = "unverified"
+    elif 10 * clear >= 7 * n and 10 * blocked <= n:
+        item["status"] = "excellent"
+    elif 10 * blocked >= 4 * n:
+        item["status"] = "weak"
+    else:
+        item["status"] = "fair"
+
+
 def merge_check_pairs(items):
     """Some AI responses put a rule's strength and improvement in separate rows."""
     groups = {}
@@ -112,16 +147,14 @@ def merge_check_pairs(items):
             continue
         sides = {row["kind"]: row for row in group}
         keep, gap = sides["keep"], sides["gap"]
-        status = keep["status"]
-        if status == "unverified":
-            status = gap["status"]
-        elif gap["status"] not in {status, "unverified"}:
-            status = "fair"
         merged = {
             "rule": rule,
-            "status": status,
+            "status": case_grade(keep["status"], gap["status"]),
             "advice": " ".join(dict.fromkeys([keep["advice"], gap["advice"]])),
         }
+        tallies = [row["tally"] for row in group if "tally" in row]
+        if tallies:
+            merged["tally"] = tallies[0] if tallies[0] == tallies[-1] else None
         for kind, row in sides.items():
             merged[kind] = {
                 key: row[key] for key in ("evidence", "example", "status", "advice") if key in row
@@ -209,6 +242,9 @@ def validate(data):
         if not isinstance(review["items"], list) or not 1 <= len(review["items"]) <= 100:
             raise ValueError("글쓰기 원칙 체크리스트는 원칙을 1~100개 적어 주세요.")
         for item in review["items"]:
+            if "tally" in item and item.get("kind") not in ("keep", "gap"):
+                # The final grade comes from the counts after pairing.
+                item["status"] = "unverified"
             strings(item, ("rule", "status", "advice"))
             if item["status"] not in CHECK_STATUSES:
                 raise ValueError("평가는 excellent, fair, weak, unverified 중 하나를 선택해 주세요.")
@@ -220,6 +256,8 @@ def validate(data):
                 strings(item, ("evidence",))
                 sides = (item,)
             for side in sides:
+                if "status" in side and side["status"] not in CHECK_STATUSES:
+                    raise ValueError("사례의 평가 값을 확인해 주세요.")
                 if "example" in side:
                     example = side["example"]
                     validate_example(example)
@@ -249,6 +287,8 @@ def validate(data):
     if "principles" in account:
         review = account["principles"]
         review["items"] = merge_check_pairs(review["items"])
+        for item in review["items"]:
+            grade_check(item, len(posts))
     categories = {post["category"] for post in posts}
     type_map = account.get("typeMap", {})
     if not isinstance(type_map, dict) or any(

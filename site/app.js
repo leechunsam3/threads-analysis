@@ -246,6 +246,31 @@ function optionalText(value, key, result) {
   if (typeof value[key] === "string" && value[key].trim()) result[key] = value[key].trim();
 }
 
+// Older reports store two example grades, sometimes already merged in localStorage.
+function caseGrade(a,b) {
+  const grades = [a,b].map(s => s === "met" ? "excellent" : s === "improve" ? "fair" : s);
+  const high = grades.includes("excellent"), low = grades.includes("weak");
+  if (high !== low) return high ? "excellent" : "weak";
+  return high || grades.includes("fair") ? "fair" : "unverified";
+}
+
+function gradeCheck(item,postCount) {
+  if (!("tally" in item)) {
+    return {status:item.keep?.status && item.gap?.status
+      ? caseGrade(item.keep.status,item.gap.status) : item.status};
+  }
+  const {clear,partial,blocked} = item.tally ?? {};
+  const unverified = {status:"unverified",tally:null};
+  if (![clear,partial,blocked].every(n => Number.isSafeInteger(n) && n >= 0)) return unverified;
+  const n = clear + partial + blocked;
+  if (n > postCount) return unverified;
+  let status = "fair";
+  if (n < 3) status = "unverified";
+  else if (10*clear >= 7*n && 10*blocked <= n) status = "excellent";
+  else if (10*blocked >= 4*n) status = "weak";
+  return {status,tally:{clear,partial,blocked}};
+}
+
 // Some assistants return a separate observation for each side of one rule.
 function pairChecks(items) {
   const groups = new Map();
@@ -262,11 +287,16 @@ function pairChecks(items) {
       result.push(...group);
       continue;
     }
-    const grades = new Set([keep.status,gap.status]);
-    grades.delete("unverified");
-    const status = grades.size > 1 ? "fair" : [...grades][0] || "unverified";
+    const status = caseGrade(keep.status,gap.status);
     const advice = [...new Set([keep.advice,gap.advice].filter(Boolean))].join(" ");
-    result.push({rule,status,advice,keep,gap});
+    const combined = {rule,status,advice,keep,gap};
+    if ("tally" in keep || "tally" in gap) {
+      // Never add the same set of posts twice.
+      combined.tally = "tally" in keep && "tally" in gap &&
+        ["clear","partial","blocked"].some(k=>keep.tally?.[k] !== gap.tally?.[k])
+        ? null : keep.tally ?? gap.tally ?? null;
+    }
+    result.push(combined);
   }
   return result;
 }
@@ -354,10 +384,10 @@ function normalize(data) {
   if (review) {
     account.principles = fields(review,"체크리스트",["scope"]);
     account.principles.items = pairChecks(list(review.items,"체크리스트",1,100)).map(item => {
-      const check = fields(item,"체크리스트",["rule","status","advice"]);
+      const check = {...fields(item,"체크리스트",["rule","advice"]),...gradeCheck(item,posts.length)};
       checkStatus(check.status);
       if (item.keep && item.gap) return {...check,keep:evidence(item.keep),gap:evidence(item.gap)};
-      const side = evidence(item.keep || item.gap || item);
+      const side = evidence(item.keep || item.gap || {...item,status:check.status});
       return {...side,...check};
     });
   }
