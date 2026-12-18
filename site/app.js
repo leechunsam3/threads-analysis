@@ -488,6 +488,7 @@ function normalize(data) {
   if (input.growthReview) {
     const growth = object(input.growthReview,"운영 방향");
     account.growthReview = {};
+    if (growth.summary) account.growthReview.summary = fields(growth.summary,"AI 총평",["headline","evidence","priority"]);
     if (growth.experiment) {
       account.growthReview.experiment = fields(growth.experiment,"다음 글 실험",["question","hold","change","measure","decision"]);
     }
@@ -613,7 +614,7 @@ function renderAnswer() {
       status("answer-status","답변이 잘린 것 같아요. 아래 요청을 같은 채팅에 보내고 ‘계속’부터 여기에 붙여넣으세요.",true);
       repairText = "직전 답변이 잘렸어요. 첫 줄에는 계속 두 글자만 쓰고, 다음 줄부터 직전 답변의 마지막 줄을 처음부터 다시 써서 남은 줄만 끝까지 이어 주세요. 같은 일반 텍스트 형식으로 코드 블록과 해설 없이 마지막 줄은 끝으로 써요.";
     } else {
-      repairText = "확인한 글과 수치를 유지해 아래 문제를 고쳐요. 코드 블록과 설명 없이 기존 형식 그대로 짧게 전체를 다시 보내 주세요.\n" + error.message;
+      repairText = "확인한 글과 수치를 유지해 아래 문제를 고쳐요. 코드 블록과 설명 없이 기존 형식을 유지해 전체를 다시 보내 주세요. 총평과 원칙별 해석을 줄이지 마세요.\n" + error.message;
     }
     $("repair").hidden = !$("answer").value.trim();
   }

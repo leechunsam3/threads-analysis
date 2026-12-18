@@ -37,3 +37,26 @@ test("reject missing or duplicate rows, dates outside the period and shifted met
     assert.throws(()=>parseBrief(invalid,rules));
   }
 });
+
+const detailed = brief
+  .replace("사례|1|12분|이미지 확인 불가","총평|출근길의 기준|걸어 본 12분이 구체적이에요. 두 번째 문장이에요.|비 오는 날도 기록해요.")
+  .replaceAll("1,0,0|구체적인 시간|동선을 함께 써요.","1,0,0|1|구체적인 시간|1|출발 지점이 빠졌어요.|동선을 함께 써요.")
+  .replace("방향|출근길|동선 기록|도착 시각도 써요.|반응","방향|유지|출근길|관찰|행동|반응|1\n방향|검증|동선|해석|제안|지표|-");
+test("one reply preserves the full review, paired examples and decisions",()=>{
+  const {account} = parseBrief(detailed,rules);
+  assert.match(account.growthReview.summary.evidence,/두 번째 문장이에요/);
+  assert.equal(account.growthReview.decisions.length,2);
+  assert.equal(account.growthReview.decisions[0].evidence[0].url,account.profile+"/post/abc_1");
+  assert.equal(account.principles.items[0].keep.example.label,"출근길");
+  assert.equal(account.principles.items[0].gap.evidence,"출발 지점이 빠졌어요.");
+  assert.equal(account.growthReview.experiment.measure,"측정");
+});
+test("single-sided checks, unknown evidence, mixed versions and truncated review",()=>{
+  const oneSide = detailed.replace("1|출발 지점이 빠졌어요.","-|-");
+  const {account} = parseBrief(oneSide,rules);
+  assert.equal(account.principles.items[0].evidence,"구체적인 시간");
+  assert.throws(()=>parseBrief(detailed.replace("|1|구체적인 시간","|2|구체적인 시간"),rules));
+  assert.throws(()=>parseBrief(detailed.replace(/^총평.*\n/m,""),rules));
+  const cut = detailed.indexOf("총평");
+  assert.deepEqual(parseBrief(detailed.slice(0,cut+8)+"\n계속\n"+detailed.slice(cut),rules),parseBrief(detailed,rules));
+});

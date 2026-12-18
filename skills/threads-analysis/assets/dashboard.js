@@ -1,7 +1,5 @@
 const input = JSON.parse(document.querySelector("#dataset").textContent);
 const {account, posts} = input;
-// Posts imported from screenshots can be compared even without permalinks.
-posts.forEach((post, index) => { post.key = post.url || "local-" + index; });
 const $ = selector => document.querySelector(selector);
 const make = (tag, className, text) => {
   const element = document.createElement(tag);
@@ -35,13 +33,10 @@ const config = {
   quotes:{label:"인용", unit:"회"}
 };
 const whole = new Intl.NumberFormat("ko-KR",{maximumFractionDigits:1});
-const decimal = new Intl.NumberFormat("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const val = (post,key) => {
   const stats = post.metrics || {};
   return key === "rate" ? (stats.views > 0 && Number.isInteger(stats.follows) ? stats.follows*1000/stats.views : null) : (stats[key] ?? null);
 };
-const format = (value, key) => (key === "rate" ? decimal : whole).format(value);
-const numeric = (value, key) => format(value,key) + config[key].unit;
 const median = values => {
   values.sort((a,b) => a-b);
   return (values[Math.floor(values.length/2)] + values[Math.floor((values.length-1)/2)]) / 2;
@@ -49,10 +44,6 @@ const median = values => {
 const available = Object.keys(config).filter(key => posts.some(post => val(post,key) !== null));
 let metric = ["follows","replies","shares",...available].find(key => available.includes(key)) || "";
 let selected = "";
-let expanded = false;
-const CASE_LIMIT = 5;
-const opened = new Set();
-const cases = posts.filter(post => Object.values(post.analysis || {}).some(value => value.trim()));
 const subset = [...new Set(posts.map(post => post.category))].map(name => ({
   name, entries:posts.filter(post => post.category === name)
 })).sort((a,b) => b.entries.length-a.entries.length);
@@ -120,7 +111,7 @@ function renderBranding() {
       item.append(label,make("dd","num",group.count + "편"));
       mix.append(item);
     }
-    const planTitle = make("h2","","다음 " + planSize + "편 발행 계획");
+    const planTitle = make("h3","","다음 " + planSize + "편 발행 계획");
     planTitle.id = "direction-title";
     direction.append(planTitle,make("p","",account.direction.verdict),bar,mix,make("p","measure",account.direction.measure));
     const assessment=make("details");
@@ -324,8 +315,17 @@ function renderPrincipleLibrary() {
 }
 
 function renderGrowthReview() {
-  const review = account.growthReview;
-  if (!review) return;
+  const review = account.growthReview || {};
+  const story = $("#review-story");
+  if (review.summary) {
+    const {headline,evidence,priority} = review.summary;
+    story.append(make("h3","",headline),make("p","",evidence),make("p","",priority));
+    story.hidden = false;
+  } else if (review.decisions?.length) {
+    // Older reports carry observations and a recommendation but no separate summary.
+    for (const finding of review.decisions) story.append(make("p","",finding.observation));
+    story.hidden = false;
+  }
   const kinds = {keep:"유지",change:"보완",test:"검증"};
   const decisions = $("#growth-decisions");
   for (const finding of review.decisions || []) {
@@ -334,7 +334,7 @@ function renderGrowthReview() {
     const summary = make("summary","disclosure-summary");
     summary.append(make("span","growth-kind " + finding.kind,kinds[finding.kind]),make("strong","growth-title",finding.title));
     const detail = make("dl","growth-detail review-notes");
-    addNote(detail,"내 글에서",finding.observation);
+    if (review.summary) addNote(detail,"내 글에서",finding.observation);
     if (finding.evidence?.length) {
       const links = make("ul","growth-links");
       for (const source of finding.evidence) {
@@ -357,11 +357,8 @@ function renderGrowthReview() {
     entry.append(summary,detail);
     decisions.append(entry);
   }
-  if (decisions.childElementCount) $("#growth-review").hidden = false;
-  if (review.experiment) {
-    renderExperiment(review.experiment);
-    $("#experiment-jump").hidden = !decisions.childElementCount;
-  }
+  if (review.experiment) renderExperiment(review.experiment);
+  $("#growth-review").hidden = story.hidden && !decisions.childElementCount && !review.experiment && !account.direction;
 }
 function renderExperiment(experiment) {
   const fields = [
@@ -370,44 +367,13 @@ function renderExperiment(experiment) {
     ["측정 방법",experiment.measure],
     ["판단 기준",experiment.decision]
   ];
-  const card = $("#growth-experiment");
-  const dialog = $("#experiment-dialog");
-  card.hidden = false;
-  for (const container of [card, dialog]) {
-    container.querySelector("h3").textContent = experiment.question;
-    const notes = container.querySelector("dl");
-    for (const [label,text] of fields) addNote(notes,label,text);
-  }
-  function spotlight() {
-    card.focus({preventScroll:true});
-    card.scrollIntoView({block:"start",behavior:reduce.matches?"instant":"smooth"});
-    play(card,{boxShadow:"0 0 0 6px var(--tint)",backgroundColor:"var(--tint)"},
-      {boxShadow:"0 0 0 3px var(--tint)",backgroundColor:"var(--paper)"},950);
-  }
-  $("#experiment-jump").onclick = () => {
-    if (!dialog.showModal) return spotlight();
-    dialog.querySelector('[role="status"]').textContent = "";
-    dialog.querySelector("textarea").hidden = true;
-    dialog.showModal();
-    dialog.querySelector(".plan-body").scrollTop = 0;
-    play(dialog,{opacity:0,transform:"translateY(10px) scale(.985)"},{opacity:1,transform:"none"},210);
-  };
-  $("#close-plan").onclick = () => dialog.close();
-  dialog.addEventListener("click",event => {
-    if (event.target !== dialog) return;
-    const box = dialog.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right ||
-        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-  });
-  $("#toc").addEventListener("click",event => {
-    if (event.target.closest('a[href="#growth-experiment"]') &&
-        !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) spotlight();
-  });
+  $("#review-next").hidden = false;
+  $("#experiment-question").textContent = experiment.question;
+  for (const [label,text] of fields) addNote($("#experiment-notes"),label,text);
   const copy = [experiment.question,...fields.filter(([,value]) => value).map(([label,value]) => label + " — " + value)].join("\n\n");
-  async function copyPlan(event) {
-    const container = event.currentTarget.closest("section,dialog");
-    const status = container.querySelector('[role="status"]');
-    const manual = container.querySelector("textarea");
+  async function copyPlan() {
+    const status = $("#copy-result");
+    const manual = $("#experiment-copy-text");
     try {
       await navigator.clipboard.writeText(copy);
       status.textContent = "실험 계획을 복사했어요.";
@@ -422,7 +388,6 @@ function renderExperiment(experiment) {
     }
   }
   $("#copy-experiment").addEventListener("click",copyPlan);
-  $("#copy-plan").addEventListener("click",copyPlan);
 }
 
 
@@ -446,61 +411,6 @@ function renderRoleMix() {
 }
 function addNote(list, label, text) {
   if (text) list.append(make("dt","",label),make("dd","",text));
-}
-function postDetail(post, index) {
-  const measure = metric;
-  const score = measure ? val(post,measure) : null;
-  const entry = make("details",index === 0 && score > 0 ? "post-entry spotlight" : "post-entry");
-  entry.dataset.key = post.key;
-  entry.open = opened.has(post.key);
-  entry.addEventListener("toggle",() => {
-    if (!entry.isConnected) return;
-    if (entry.open) opened.add(post.key);
-    else opened.delete(post.key);
-  });
-  const summary = make("summary","disclosure-summary");
-  const heading = make("span");
-  heading.append(make("span","post-title",post.title),make("span","post-sub",post.category + " · " + post.date.slice(5).replace("-",".")));
-  const valueLabel = make("span","selected-value num",score === null ? "" : numeric(score,measure));
-
-  summary.append(make("span","rank",String(index+1)),heading,valueLabel);
-  const body = make("div","entry-detail");
-  if (post.excerpt) body.append(make("blockquote","entry-quote",post.excerpt));
-  const notes = make("dl","entry-notes");
-  const analysis = post.analysis || {};
-  addNote(notes,"훅",analysis.hook);
-  addNote(notes,"독자",analysis.reader);
-  addNote(notes,"반응",analysis.observation);
-  addNote(notes,"브랜딩",analysis.brand);
-  if (measure && score !== null) {
-    const comparable = byType.get(post.category).entries.filter(other => val(other,measure) !== null);
-    if (comparable.length > 1) {
-      const rank = comparable.filter(other => val(other,measure) > score).length + 1;
-      addNote(notes,"유형 내 순위",rank + "위 / " + comparable.length + "편");
-    }
-  }
-  if (notes.childElementCount) body.append(notes);
-  if(post.url && !account.demo)body.append(link("Threads 원글 보기",post.url));
-  entry.append(summary,body);
-  return entry;
-}
-function updatePosts() {
-  const examples = cases.filter(post => !selected || post.category === selected);
-  const measured = metric ? examples.filter(post => val(post,metric) > 0) : [];
-  const ranked = measured.length > 0;
-  const list = ranked
-    ? measured.sort((a,b) => val(b,metric)-val(a,metric))
-    : examples.sort((a,b) => b.date.localeCompare(a.date));
-  $("#posts-title").textContent = ranked ? "반응 상위 글" : "원글 분석 사례";
-  $("#posts").replaceChildren(...(expanded ? list : list.slice(0,CASE_LIMIT)).map(postDetail));
-  const button = $("#show-all");
-  button.hidden = list.length <= CASE_LIMIT;
-  button.textContent = expanded ? "추가 사례 접기" : "사례 " + (list.length - CASE_LIMIT) + "편 더 보기";
-  button.setAttribute("aria-expanded",String(expanded));
-  $("#empty").hidden = Boolean(list.length);
-  const measuredInList = metric && list.some(post => val(post,metric) !== null);
-  $("#post-scope").textContent = [selected, measuredInList ? config[metric].label + " 기준" : "", list.length + "편"]
-    .filter(Boolean).join(" · ");
 }
 const reviewItems=account.principles || account.billyReview;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
@@ -617,7 +527,7 @@ function finishBreakdown() {
 let chartMotion;
 function watchCharts(){
   if (!window.IntersectionObserver || reduce.matches) return;
-  const table = $("#comparison-rows"), plot = $("#plot"), ring = $("#donut");
+  const table = $("#comparison-rows"), ring = $("#donut");
   chartMotion = new IntersectionObserver(entries=>{
     for (const {target,isIntersecting} of entries) {
       if (!isIntersecting) continue;
@@ -631,24 +541,15 @@ function watchCharts(){
             play(bar,{transform:"scaleX(.03)"},{transform:"scaleX(1)"},540,Math.min(i,8)*42);
           }
         }
-      } else {
-        const points=plot.querySelectorAll(".point");
-        if (points.length>250) continue;
-        for (const point of points) {
-          const delay = parseFloat(point.style.left)*3;
-          play(point,{scale:".35",opacity:.3},{scale:"1",opacity:point.dataset.marker?1:.84},390,delay);
-        }
       }
     }
   },{rootMargin:"0px 0px -12% 0px"});
-  for (const chart of [table,plot,ring]) {
+  for (const chart of [table,ring]) {
     if(chart.getBoundingClientRect().top>=innerHeight && chart.clientHeight)chartMotion.observe(chart);
   }
   const stop = () => {
     chartMotion.disconnect();
-    for(const node of [table,plot]) {
-      for(const effect of node.getAnimations?.({subtree:true}) || [])effect.cancel();
-    }
+    for(const effect of table.getAnimations?.({subtree:true}) || [])effect.cancel();
   };
   reduce.addEventListener("change",stop);
   window.addEventListener("beforeprint",stop);
@@ -732,18 +633,14 @@ function updateComparison(){
  renderRepeatEvidence($("#repeat-evidence"),selected,metric,posts);
 }
 function refresh(){
- hideTip();expanded=false;updateComparison();updatePosts();drawPairs();
+ hideTip();updateComparison();
 }
 function nav(){
  const entries = [
    ["overview","grid","개요"],
    ["writing-checklist","check","체크리스트"],
    ["report-data","bars","유형별 성과"],
-   ["pairs","scale","두 글 비교"],
-   ["posts-section","pages",metric?"반응 상위 글":"글 분석"],
-   ["growth-review","compass","운영 방향"],
-   ["brand-direction","calendar","발행 계획"],
-   ["growth-experiment","lab","다음 글 실험"]
+   ["growth-review","compass","AI 총평"]
  ];
  const links=[];
  for(const [id,glyph,label] of entries){
@@ -789,7 +686,7 @@ function start(){
  const owner=link(account.handle,account.profile);
  owner.prepend(make("span","avatar",account.handle.replace(/^@/,"").slice(0,1)));
  $("#owner").append(owner);
- $("#posts-section").hidden=!cases.length;$("#metric-buttons").hidden=available.length<2;
+ $("#metric-buttons").hidden=available.length<2;
  for(const key of available)$("#metric-buttons").append(chip(config[key].label,"metric",key));
  $("#comparison-metric").hidden=!metric;
  $("#method").append(make("p","",account.handle+" · "+account.period+" · "+account.observed+" 관찰"));
@@ -823,7 +720,6 @@ function start(){
  renderRoleMix();
  for(const el of document.querySelectorAll(".rail-end a")) el.onclick=()=>{$(el.hash).open=true};
  drawWheel();
- initPairs();
  refresh();
  nav();
  watchCharts();
@@ -831,332 +727,16 @@ function start(){
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-metric],[data-category],.clear");
- if(!b){if(!e.target.closest("td,.point"))hideTip();return}
+ if(!b){if(!e.target.closest("td"))hideTip();return}
  if(b.dataset.metric){
   metric=b.dataset.metric;
-  if(pairKeys.includes(metric))metricPicker.set(metric);
  }
  else selected=b.classList.contains("clear")||selected===b.dataset.category?"":b.dataset.category;
  refresh();
 });
-$("#show-all").onclick=()=>{expanded=!expanded;updatePosts()};
 document.addEventListener("toggle",e=>{
  if(!e.target.matches("details[open]"))return;
  const el=e.target.querySelector(":scope > summary + *");
  if(el)play(el,{opacity:.35,transform:"translateY(-5px)"},{opacity:1,transform:"none"},240);
 },true);
-
-// Use the same published population as the table. Neither the missing metric
-// nor a different observation window is imputed from an older public snapshot.
-const pairKeys=["follows","replies","shares","visits","likes","reposts","quotes","rate"].filter(k=>
- posts.filter(p=>val(p,"views")!==null && val(p,k)!==null).length>1);
-// All comparison pickers share one popup lifecycle. Build long post lists only on open.
-let closePicker = null;
-function picker(root, label, choices, change, searchable=false) {
-  const button = make("button","picker-button");
-  const value = make("span","picker-value");
-  const listId = root.id + "-options";
-  button.type = "button";
-  button.setAttribute("aria-haspopup","listbox");
-  button.setAttribute("aria-expanded","false");
-  button.append(value,icon("down"));
-  root.classList.add("picker");
-  root.append(button);
-  let current;
-  function set(key) {
-    current = choices.find(choice => choice.key === key);
-    value.textContent = current.title;
-    button.setAttribute("aria-label",label + ", " + current.title);
-  }
-
-  function open() {
-    closePicker?.();
-    hideTip();
-    const popup = make("div","picker-popup");
-    const list = make("div","picker-list");
-    const empty = make("p","picker-empty","검색 결과가 없어요");
-    empty.setAttribute("role","status");
-    list.id = listId;
-    list.setAttribute("role","listbox");
-    list.setAttribute("aria-label",label);
-    const field = searchable ? make("input") : list;
-    if (searchable) {
-      const search = make("div","picker-search");
-      field.placeholder = "제목이나 글 유형 검색";
-      field.autocomplete = "off";
-      field.setAttribute("role","combobox");
-      field.setAttribute("aria-label", label + " 검색");
-      field.setAttribute("aria-autocomplete","list");
-      field.setAttribute("aria-expanded","true");
-      field.setAttribute("aria-controls",listId);
-      search.append(icon("search"),field);
-      popup.append(search);
-    } else list.tabIndex = -1;
-    popup.append(list,empty);
-    root.append(popup);
-    button.setAttribute("aria-expanded","true");
-    button.setAttribute("aria-controls",listId);
-    const controller = new AbortController();
-    const {signal} = controller;
-    function close(restore=false) {
-      controller.abort();
-      closePicker = null;
-      popup.remove();
-      button.removeAttribute("aria-controls");
-      button.setAttribute("aria-expanded","false");
-      if (restore) button.focus({preventScroll:true});
-    }
-    closePicker = close;
-
-    function position() {
-      const rect = button.getBoundingClientRect();
-      const view = window.visualViewport;
-      const top = (view?.offsetTop || 0) + 8;
-      const bottom = top + (view?.height || innerHeight) - 16;
-      const left = (view?.offsetLeft || 0) + 10;
-      const width = Math.min((view?.width || document.documentElement.clientWidth)-20,
-        Math.max(rect.width,searchable ? 356 : 188));
-      const above = rect.top-top-7, below = bottom-rect.bottom-7;
-      const up = below < (searchable ? 330 : 245) && above > below;
-      const space = Math.max(above,below);
-      const overlay = space < 160 || rect.top > bottom || rect.bottom < top;
-      const limit = overlay ? bottom-top : up ? above : below;
-      const x = searchable ? (innerWidth<=540 ? (innerWidth-width)/2 : rect.left) : rect.right-width;
-      popup.style.width = width+"px";
-      popup.style.maxHeight = Math.min(searchable ? 374 : 340,limit)+"px";
-      popup.style.left = Math.max(left,Math.min(left+(view?.width || document.documentElement.clientWidth)-20-width,x))+"px";
-      popup.style.top = (overlay ? top : up ? rect.top-popup.offsetHeight-7 : rect.bottom+7)+"px";
-      popup.dataset.up = String(up);
-    }
-
-    let matches, active;
-    function move(index) {
-      matches[active]?.classList.remove("is-active");
-      active = Math.max(0,Math.min(index,matches.length-1));
-      const row = matches[active];
-      if (!row) return field.removeAttribute("aria-activedescendant");
-      row.classList.add("is-active");
-      field.setAttribute("aria-activedescendant",row.id);
-      const y = row.offsetTop;
-      if (y < list.scrollTop) list.scrollTop = y;
-      else if (y+row.offsetHeight > list.scrollTop+list.clientHeight)
-        list.scrollTop = y+row.offsetHeight-list.clientHeight;
-    }
-    function choose(index) {
-      const row = matches[index];
-      if (!row) return;
-      close(true);
-      if (row.choice !== current) change(row.choice.key);
-    }
-    const normalize = text => text.normalize("NFC").toLowerCase().replace(/\s+/g,"");
-    const options = choices.map((choice,index) => {
-      const row = make("div","picker-option");
-      row.id = listId+"-"+index;
-      row.setAttribute("role","option");
-      row.setAttribute("aria-selected",choice === current);
-      row.choice = choice;
-      const copy = make("div","picker-copy");
-      copy.append(make("span","",choice.title));
-      if (choice.detail) copy.append(make("small","",choice.detail));
-      row.append(copy,icon("tick"));
-      row.onmousedown = e => e.preventDefault();
-      row.onclick = () => choose(matches.indexOf(row));
-      row.onpointermove = e => {
-        if (e.pointerType === "mouse" && matches[active] !== row) move(matches.indexOf(row));
-      };
-      row.searchText = normalize(choice.title+" "+(choice.detail || ""));
-      return row;
-    });
-    function filter() {
-      const query = searchable ? normalize(field.value) : "";
-      matches?.[active]?.classList.remove("is-active");
-      matches = query ? options.filter(row => row.searchText.includes(query)) : options;
-      list.replaceChildren(...matches);
-      empty.hidden = matches.length > 0;
-      position();
-      const index = query ? 0 : matches.findIndex(row => row.choice === current);
-      list.scrollTop = matches[Math.max(0,index-2)]?.offsetTop || 0;
-      move(index);
-    }
-    field.oninput = filter;
-    field.onkeydown = event => {
-      if (event.isComposing || event.keyCode === 229) return;
-      switch (event.key) {
-        case "Tab": if (!event.shiftKey) return; close(true); break;
-        case "Escape": close(true); break;
-        case "ArrowDown": move(active+1); break;
-        case "ArrowUp": move(active-1); break;
-        case "Home": if (searchable) return; move(0); break;
-        case "End": if (searchable) return; move(matches.length-1); break;
-        case " ": if (searchable) return; choose(active); break;
-        case "Enter": choose(active); break;
-        default: return;
-      }
-      event.preventDefault();
-    };
-    const outside = event => { if (!root.contains(event.target)) close(); };
-    document.addEventListener("pointerdown",outside,{signal,capture:true});
-    document.addEventListener("focusin",outside,{signal});
-    window.addEventListener("resize",position,{signal});
-    window.addEventListener("scroll",()=>{
-      const rect = button.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > innerHeight) close();
-      else position();
-    },{signal,passive:true});
-    window.visualViewport?.addEventListener("resize",position,{signal});
-    window.visualViewport?.addEventListener("scroll",position,{signal});
-    window.addEventListener("beforeprint",()=>close(),{signal});
-    filter();
-    field.focus({preventScroll:true});
-    const dy = popup.dataset.up === "true" ? 5 : -5;
-    play(popup,{opacity:.3,transform:"translateY("+dy+"px)"},{opacity:1,transform:"none"},170);
-  }
-  button.onclick = () => button.getAttribute("aria-expanded")==="true" ? closePicker(true) : open();
-  button.onkeydown = e => {
-    if (e.key==="ArrowDown" || e.key==="ArrowUp") {
-      e.preventDefault();
-      open();
-    } else if (e.key==="Escape") closePicker?.(true);
-  };
-  return {set,get key(){return current.key;}};
-}
-
-let metricPicker, postPickers=[];
-function initPairs(){
- if(!pairKeys.length)return;
- $("#pairs").hidden=false;
- metricPicker=picker($("#pair-metric"),"조회수와 비교할 지표",
-   pairKeys.map(key=>({key,title:config[key].label})),
-   key=>{metricPicker.set(key);drawPairs()});
- metricPicker.set(pairKeys[0]);
-}
-function suggestPair(rows,key){
- // Prefer a same-category pair within 25% reach, then the widest outcome gap.
- const sorted=[...rows].sort((a,b)=>a.metrics.views-b.metrics.views);
- let best=null,score=-Infinity;
- const max=Math.max(1,...rows.map(p=>val(p,key)));
- for(let i=0;i<sorted.length-1;i++){
-  const a=sorted[i],low=a.metrics.views;
-  for(let j=i+1;j<sorted.length;j++){
-   const b=sorted[j],high=b.metrics.views;
-   const close=low>0 && high<=low*1.25, same=a.category===b.category;
-   if((!close&&j>i+1)||j-i>300)break;
-   const gap=Math.abs(val(a,key)-val(b,key))/max;
-   const annotated = a.analysis?.hook && b.analysis?.hook;
-   const rank=(close?12:0)+(same?3:0)+(gap>0?5:0)+gap+(annotated?1.2:0);
-   if(rank>score){score=rank;best=[a,b]}
-  }
- }
- return best;
-}
-function drawPairs(){
- if(!pairKeys.length)return;
- closePicker?.();
- const key=metricPicker.key;
- const rows=(selected?byType.get(selected).entries:posts).filter(p=>val(p,"views")!==null&&val(p,key)!==null);
- $("#plot-content").hidden=rows.length<2;
- $("#pair-empty").hidden=rows.length>=2;
- if(rows.length<2)return;
- const plot=$("#plot");
- const prev=new Map(Array.from(plot.querySelectorAll(".point"),pt=>[pt.dataset.key,parseFloat(pt.style.bottom)]));
- plot.replaceChildren();
- const views=rows.map(p=>val(p,"views")), min=Math.min(...views),max=Math.max(...views,1);
- const lo=min<10?0:Math.floor(Math.log10(min)),hi=Math.max(lo+1,Math.ceil(Math.log10(max)));
- const x=v=>100*((lo===0?Math.log10(1+v)/Math.log10(1+10**hi):(Math.log10(v)-lo)/(hi-lo)));
- const top=Math.max(...rows.map(p=>val(p,key)),1);
- const step=10**Math.floor(Math.log10(top/3));
- const yStep=Math.max(key==="rate" ? 0.01 : 1,Math.ceil(top/3/step)*step);
- for(let i=0;i<=3;i++){
-  const axis=make("div","y-axis");
-  axis.style.bottom=i*100/3+"%";
-  axis.append(make("span","",new Intl.NumberFormat("ko-KR",{notation:"compact",maximumFractionDigits:2}).format(i*yStep)));plot.append(axis);
- }
- const xStep=Math.ceil((hi-lo)/4);
- for(let i=hi;i>=lo;i-=xStep){
-  const v=i===0?0:10**i;
-  const axis=make("span","x-tick",new Intl.NumberFormat("ko-KR",{notation:"compact"}).format(v));
-  axis.style.left=x(v)+"%";plot.append(axis);
- }
- const pins=postPickers.map(menu=>menu.key);
- const manual=pins.map(id=>rows.find(p=>p.key===id));
- const preserve=plot.dataset.manual==="yes"&&manual.length===2&&manual.every(Boolean);
- if(!preserve)plot.dataset.manual="no";
- const chosen=preserve?manual:suggestPair(rows,key);
- const buttons=[];
- postPickers=[];
- let next=0;
- function paintPair(auto=false){
-  const [a,b]=chosen;
-  const both=chosen.map(p=>val(p,"views")).sort((u,v)=>u-v);
-  const similar=both[0]>0&&both[1]<=both[0]*1.25;
-  const facts=[];
-  if(auto)facts.push("추천 비교");
-  if(a.category===b.category)facts.push(a.category);
-  if(similar)facts.push("조회수 차이 25% 이내");
-  const gap=Math.abs(val(a,key)-val(b,key));
-  facts.push(config[key].label+" "+numeric(gap,key)+" 차이");
-  $("#pair-hint").textContent=facts.join(" · ");
-  const adjacent=Math.abs(x(a.metrics.views)-x(b.metrics.views))*plot.clientWidth/100<25 && gap*plot.clientHeight/(3*yStep)<25;
-  for(const [i,btn] of buttons.entries()){
-   const idx=chosen.indexOf(rows[i]);
-   const marker=idx<0?"":"AB"[idx];
-   btn.dataset.marker=marker;
-   btn.classList.toggle("adjacent",idx>=0&&adjacent);
-   btn.setAttribute("aria-pressed",idx>=0);
-   btn.textContent=marker;
-  }
-  for(const [i,p] of chosen.entries()){
-   const col=$("#versus").children[i];
-   postPickers[i].set(p.key);
-   const info=make("div","compare-copy");
-   const summary=make("p","quiet",p.date.replaceAll("-",".")+" · "+p.category);
-   const scores=make("p","compare-stats");
-   scores.append("조회 "+numeric(val(p,"views"),"views"),make("strong","",config[key].label+" "+numeric(val(p,key),key)));
-   info.append(summary,scores);
-   if(p.excerpt)info.append(make("blockquote","",p.excerpt));
-   if(p.analysis?.observation||p.analysis?.hook)info.append(make("p","",p.analysis.observation||p.analysis.hook));
-   if(p.url && !account.demo)info.append(link("원글 보기",p.url));
-   col.querySelector(".compare-copy")?.remove();col.append(info);
-   play(info,{opacity:.38,transform:"translateY(3px)"},{opacity:1,transform:"none"},210);
-  }
- }
- function pick(p,i){
-  plot.dataset.manual="yes";
-  if(chosen.includes(p))chosen.reverse();
-  else chosen[i]=p;
-  next=1-i;paintPair();
- }
- $("#pair-scope").textContent=rows.length+"편 · 점을 눌러 글 선택";
- $("#versus").replaceChildren();
- const choices=rows.map(p=>({key:p.key,title:p.title,detail:p.date.replaceAll("-",".")+" · "+p.category}));
- for(let i=0;i<2;i++){
-  const col=make("div"),name="AB"[i],heading=make("div","pair-heading");
-  const menu=make("div");
-  menu.id="pair-post-"+name;
-  postPickers.push(picker(menu,"비교할 글 "+name,choices,
-    id=>pick(rows.find(p=>p.key===id),i),true));
-  heading.append(make("b","marker",name),menu);
-  col.append(heading);$("#versus").append(col);
- }
- const indices=new Map(subset.map((g,i)=>[g.name,i]));
- const height=plot.clientHeight;
- for(const p of rows){
-  const btn=make("button","point");
-  btn.type="button";btn.tabIndex=-1;
-  btn.dataset.key=p.key;
-  btn.style.left=x(p.metrics.views)+"%";
-  btn.style.bottom=100*val(p,key)/(3*yStep)+"%";
-  btn.style.setProperty("--paint",paint(indices.get(p.category)));
-  const text=p.title+"\n조회 "+numeric(p.metrics.views,"views")+" · "+config[key].label+" "+numeric(val(p,key),key);
-  btn.setAttribute("aria-label",text);hoverInfo(btn,text);
-  btn.onclick=()=>{if(!chosen.includes(p))pick(p,next);showTip(btn,text)};
-  plot.append(btn);buttons.push(btn);
-  if(prev.has(p.key)&&rows.length<600){
-   const dy=(parseFloat(btn.style.bottom)-prev.get(p.key))*height/100;
-   if(Math.abs(dy)>1)play(btn,{transform:"translate(-50%,calc(50% + "+dy+"px))"},{transform:"translate(-50%,50%)"},430);
-  }
- }
- paintPair(!preserve);
- play(plot,{opacity:.3},{opacity:1},230);
-}
 start();

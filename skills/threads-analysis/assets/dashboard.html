@@ -82,34 +82,17 @@ __DASHBOARD_STYLE__
    <a href="https://www.threads.com/@billy___ssam/post/DSv0qjCk4dy" target="_blank" rel="noopener noreferrer">분류 기준 · 빌리쌤 원문</a>
   </details>
  </section>
- <section id="pairs" class="panel" aria-labelledby="pair-title" hidden>
-  <div class="section-head"><h2 id="pair-title">두 글 비교</h2><div id="pair-metric"></div></div>
-  <div class="filters" hidden><span class="chosen"></span><button class="clear" type="button">선택 해제</button></div>
-  <div id="plot-content">
-   <div id="plot" role="group" aria-label="글별 조회수와 반응"></div>
-   <div class="axes quiet"><span id="pair-scope"></span><span>조회수 (로그 눈금)</span></div>
-   <p id="pair-hint" aria-live="polite"></p>
-   <div id="versus"></div>
-  </div>
-  <p id="pair-empty" hidden>두 수치를 모두 확인한 글이 두 편 이상 있어야 비교할 수 있어요.</p>
- </section>
- <section id="posts-section" class="panel" aria-labelledby="posts-title">
-  <div class="section-head"><h2 id="posts-title">반응 상위 글</h2><p id="post-scope" class="quiet" aria-live="polite"></p></div>
-  <div class="filters" hidden><span class="chosen"></span><button class="clear" type="button">선택 해제</button></div>
-  <div id="posts"></div>
-  <p id="empty" class="quiet" hidden>분석한 사례가 없는 유형이에요. 선택을 해제하면 전체 사례를 볼 수 있어요.</p>
-  <button id="show-all" type="button" class="control" aria-expanded="false" aria-controls="posts" hidden>사례 더 보기</button>
- </section>
  <section id="growth-review" class="panel" aria-labelledby="growth-title" hidden>
-  <div class="section-head"><h2 id="growth-title">계정 운영 방향</h2></div>
+  <div class="section-head"><h2 id="growth-title" data-glyph="compass">AI 총평</h2></div>
+  <div id="review-story" hidden></div>
   <div id="growth-decisions"></div>
-  <button class="action-link" id="experiment-jump" type="button" aria-haspopup="dialog" aria-controls="experiment-dialog" data-glyph="lab" hidden>다음 글 실험 계획 열기</button>
- </section>
- <section id="brand-direction" class="panel" aria-labelledby="direction-title" hidden></section>
- <section id="growth-experiment" class="panel" tabindex="-1" aria-labelledby="experiment-title" hidden>
-  <div class="section-head"><h2 id="experiment-title">다음 글 실험</h2><button id="copy-experiment" data-glyph="copy" type="button" class="control">계획 복사</button></div>
-  <h3 id="experiment-question"></h3><dl id="experiment-notes" class="review-notes"></dl>
-  <span id="copy-result" role="status"></span><textarea id="experiment-copy-text" rows="7" aria-label="복사할 실험 계획" readonly hidden></textarea>
+  <div id="brand-direction" hidden></div>
+  <div id="review-next" hidden>
+   <div class="section-head"><h3>다음 글에 적용하기</h3><button id="copy-experiment" data-glyph="copy" type="button" class="control">계획 복사</button></div>
+   <p id="experiment-question"></p>
+   <dl id="experiment-notes" class="review-notes"></dl>
+   <span id="copy-result" role="status"></span><textarea id="experiment-copy-text" rows="7" aria-label="복사할 실험 계획" readonly hidden></textarea>
+  </div>
  </section>
  <footer>
   <details id="principle-sources" hidden>
@@ -119,19 +102,6 @@ __DASHBOARD_STYLE__
   <details id="method-box"><summary>집계 기준</summary><div id="method"></div></details>
  </footer>
 </main>
-<dialog id="experiment-dialog" aria-labelledby="plan-heading">
- <div class="section-head">
-  <h2 id="plan-heading">다음 글 실험 계획</h2>
-  <button type="button" id="close-plan" data-glyph="close" aria-label="실험 계획 닫기" autofocus></button>
- </div>
- <div class="plan-body">
-  <h3></h3>
-  <dl class="review-notes"></dl>
-  <span role="status"></span>
-  <textarea rows="7" aria-label="복사할 실험 계획" readonly hidden></textarea>
- </div>
- <button type="button" class="control" id="copy-plan" data-glyph="copy">계획 복사</button>
-</dialog>
 <div id="tooltip" role="tooltip" hidden></div>
 <script id="dataset" type="application/json">__DASHBOARD_DATA__</script>
 <script>

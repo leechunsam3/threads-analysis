@@ -75,6 +75,8 @@ def validate_growth(review, post_ids, handle, checklist, demo=False):
             # Threads permalinks have both .net and .com forms.
             if post_code(item["url"]) not in post_ids:
                 raise ValueError(f"분석 대상에 없는 근거 글입니다. {item['url']}")
+    if "summary" in review:
+        strings(review["summary"], ("headline", "evidence", "priority"))
     if "experiment" in review:
         strings(review["experiment"], ("question", "hold", "change", "measure", "decision"))
     indexed = {}

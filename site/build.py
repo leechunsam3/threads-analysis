@@ -31,7 +31,6 @@ report = report.replace('<nav aria-label="리포트 목차"', back_button + '\n 
 assert report.count('id="portal-back"') == 1
 report, print_handlers = re.subn(r'^\s*\$\("#print"\)\.onclick=\(\)=>window\.print\(\);', '', report, flags=re.M)
 assert print_handlers == 1
-report = report.replace('aria-label="실험 계획 닫기" autofocus', 'aria-label="실험 계획 닫기"')
 report_css = (SITE / "report.css").read_text(encoding="utf-8")
 report_js = (SITE / "report.js").read_text(encoding="utf-8")
 report = report.replace("</head>", f"<style>{report_css}</style>\n</head>")

@@ -23,6 +23,9 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn("```", prompt)
         self.assertIn("계정|@실제아이디", prompt)
         self.assertIn("평가|원칙번호|충족,일부,어려움", prompt)
+        self.assertIn("총평|핵심 판단", prompt)
+        self.assertNotIn("사례|글번호", prompt)
+        self.assertNotIn("25자", prompt)
         self.assertIn("\n끝\n", prompt)
         rules = json.loads(data)["rules"]
         self.assertEqual(len(set(rules)), 12)
@@ -40,25 +43,24 @@ class ReportTests(unittest.TestCase):
 
     def test_dashboard_reading_order(self):
         page = renderer.render_html(self.data)
-        sections = ["brand", "writing-checklist", "mix", "report-data", "pairs",
-                    "posts-section", "growth-review", "brand-direction", "growth-experiment"]
+        sections = ["brand", "writing-checklist", "mix", "report-data", "growth-review"]
         positions = [page.index(f'<section id="{name}"') for name in sections]
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn('id="supporting-data"', page)
 
-    def test_experiment_action_opens_a_dialog(self):
+    def test_unified_review_without_pairs_and_ranked_posts(self):
         page = renderer.render_html(self.data)
-        self.assertIn('id="experiment-jump" type="button" aria-haspopup="dialog"', page)
-        self.assertIn('<dialog id="experiment-dialog"', page)
-        self.assertIn('id="copy-plan"', page)
+        section = page.split('<section id="growth-review"', 1)[1].split('</section>', 1)[0]
+        self.assertIn("AI 총평", section)
+        for name in ["review-story", "growth-decisions", "review-next", "copy-experiment"]:
+            self.assertIn(f'id="{name}"', section)
+        for name in ["pairs", "posts-section", "experiment-dialog", "growth-experiment", "pair-metric"]:
+            self.assertNotIn(f'id="{name}"', page)
 
-    def test_comparison_picker(self):
-        page = renderer.render_html(self.data)
-        self.assertNotIn("<select", page)
-        self.assertNotIn('make("select"', page)
-        self.assertIn('id="pair-metric"', page)
-        self.assertIn('role","listbox"', page)
-        self.assertIn('role","combobox"', page)
+    def test_ai_review_requires_all_paragraphs(self):
+        self.data["account"]["growthReview"]["summary"] = {"headline": "총평"}
+        with self.assertRaises(ValueError):
+            renderer.validate(self.data)
 
     def test_new_principles_have_examples_and_sources(self):
         account = self.data["account"]
