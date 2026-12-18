@@ -178,16 +178,20 @@ function renderChecklist() {
     const grade = legacyGrades[status] || status;
     const stampClass = grade === "unverified" ? "" : " stamp";
     item.dataset.grade = grade;
-    heading.append(icon(ruleIcon(rule)), make("span","",rule),make("span","check-status " + grade + stampClass,states[grade]));
+    const title = make("span","",rule);
+    heading.append(icon(ruleIcon(rule)),title,make("span","check-status " + grade + stampClass,states[grade]));
     if (tally) {
       const {clear,partial,blocked} = tally;
       const n = clear + partial + blocked;
-      const breakdown = make("div","check-breakdown");
-      for (const label of ["대상 "+n+"편","충족 "+clear,"일부 충족 "+partial,"전달 어려움 "+blocked]) {
-        breakdown.append(make("span","",label));
+      const summary = n >= 3
+        ? "충족 "+clear+"/"+n+"편 · 전달 어려움 "+blocked+"편"
+        : n ? "대상 "+n+"편 · 3편부터 평가" : "확인할 자료 부족";
+      title.append(make("small","check-caption",summary));
+      if (n >= 3 && partial) {
+        const breakdown = make("div","check-breakdown");
+        breakdown.append(make("span","","일부 충족 "+partial+"편"),make("span","","글 안에서 단서를 더 찾아야 해요."));
+        body.append(breakdown);
       }
-      if (n < 3) breakdown.append(make("span","","3편부터 평가해요"));
-      body.append(breakdown);
     } else if (tally === null) {
       body.append(make("p","check-breakdown","편수가 맞지 않아 평가를 보류했어요."));
     } else if (keep?.status && gap?.status) {

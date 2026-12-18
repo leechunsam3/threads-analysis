@@ -94,6 +94,7 @@ details+details,#repeat-evidence:not([hidden])+#role-mix,footer{border-top:1px s
 .check-status{margin-left:auto}
 .check-entry summary:after,.post-entry summary:after{margin-left:5px}
 .check-entry summary .ico{color:var(--muted);width:18px;height:18px}
+.check-caption{display:block;margin-top:3px;font-size:12px;font-weight:550;color:var(--muted);font-variant-numeric:tabular-nums;word-break:keep-all}
 #check-scope{margin-top:10px}
 .check-guide summary{font-size:13px;min-height:44px;width:fit-content}
 .check-guide p{font-size:13px;line-height:1.7;color:var(--body)}
