@@ -29,7 +29,6 @@
   #overview .tools { margin-right:-8px; gap:4px; min-width:0 }
   #period { margin:0 }
   #overview>.row:first-child { flex:none }
-  #grades button { min-height:40px }
 }
 @media(max-width:540px) {
   #period { font-size:12px; color:var(--muted) }

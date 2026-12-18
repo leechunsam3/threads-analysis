@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const {report: template, example, demo, prompt} = JSON.parse($("portal-data").textContent);
+const {report: template, example, demo, prompt, rules} = JSON.parse($("portal-data").textContent);
 const marker = /(<script id="dataset" type="application\/json">)([\s\S]*?)(<\/script>)/;
 const reportSource = JSON.parse(template.match(marker)[2]);
 const threadHosts = new Set(["threads.com","www.threads.com","threads.net","www.threads.net"]);
@@ -283,21 +283,24 @@ function makePrompt(source) {
   const postHint = source?.post ? "\n- 이 원글부터 확인하고 기간 안에 쓴 글이면 포함해요. " + source.post : "";
   const access = source
     ? "사용할 수 있는 브라우저나 웹 검색으로 요청한 계정의 공개 프로필과 원글을 확인해요."
-    : "Threads 커넥터로 Muse에 연결된 내 Threads 프로필을 먼저 확인해요. 연결된 프로필이 하나면 바로 분석하고, 여러 개면 확인된 목록에서 하나를 선택하도록 물어봐요. 연결을 확인할 수 없으면 계정 센터에서 연결하는 방법을 안내하고 기다려요. 다른 계정을 추측하지 마세요. 결과의 handle, profile과 원글 주소에는 확인된 실제 아이디를 사용하세요.";
+    : "Threads 커넥터로 Muse에 연결된 내 Threads 프로필을 먼저 확인해요. 연결된 프로필이 하나면 바로 분석하고, 여러 개면 확인된 목록에서 하나를 선택하도록 물어봐요. 연결을 확인할 수 없으면 계정 센터에서 연결하는 방법을 안내하고 기다려요. 다른 계정을 추측하지 마세요. 확인된 실제 아이디를 써요.";
   const period = analysisPeriod();
   return prompt.replace("{{TARGET}}",source ? "Threads 계정 " + source.profile : "Muse에 연결된 내 Threads 계정")
-    .replaceAll("{{PROFILE}}",source?.profile ?? "https://www.threads.com/@실제아이디")
-    .replaceAll("{{HANDLE}}",source ? new URL(source.profile).pathname.slice(1) : "@실제아이디")
     .replaceAll("{{TODAY}}",period.slice(-10))
     .replaceAll("{{PERIOD}}",period)
     .replace("{{COMMENTS}}",source ? "" : "fetch-post-comments로 조회해 ")
     .replace("{{ACCESS}}",access + postHint);
 }
 
+function isBrief(text) {
+  return /^(?:```(?:text)?\s*)?[|｜]?\s*계정\s*[|｜]/i.test(text.trim());
+}
+
 function parse(text) {
   const trimmed = text.trim();
   if (!trimmed) throw new Error("AI가 준 결과를 먼저 붙여넣어 주세요.");
   if (trimmed.length > 2000000) throw new Error("답변이 너무 길어요. 최근 15일에서 원글을 최대 30편으로 줄여 주세요.");
+  if (isBrief(trimmed)) return parseBrief(trimmed,rules);
   const payload = trimmed.startsWith("{") || trimmed.startsWith('"')
     ? trimmed : (trimmed.match(/```(?:json)?[ \t]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/im)?.[1] ?? trimmed).trim();
   try {
@@ -356,8 +359,8 @@ function gradeCheck(item,postCount) {
   const n = clear + partial + blocked;
   if (n > postCount) return unverified;
   let status = "fair";
-  if (n < 3) status = "unverified";
-  else if (10*clear >= 7*n && 10*blocked <= n) status = "excellent";
+  if (!n) status = "unverified";
+  else if (5*(2*clear+partial) >= 6*n && 4*blocked <= n) status = "excellent";
   else if (10*blocked >= 4*n) status = "weak";
   return {status,tally:{clear,partial,blocked}};
 }
@@ -603,10 +606,27 @@ function renderAnswer() {
     show(data,$("resume"),{temporary:!savedToBrowser});
   } catch (error) {
     status("answer-status",error.message,true);
-    repairText = "리포트에서 아래 문제를 고쳐 주세요. 확인한 원글과 수치는 그대로 두고, 수정한 JSON 객체 하나만 JSON 코드 블록으로 출력해 주세요. 첫 줄은 ```json, 마지막 줄은 ```로 쓰고 블록 밖에는 아무것도 쓰지 마세요.\n" + error.message;
+    const text = $("answer").value.trim();
+    const incomplete = isBrief(text) && !/^끝\s*$/m.test(text);
+    $("repair").textContent = incomplete ? "이어서 받을 요청 복사" : "AI에 보낼 수정 요청 복사";
+    if (incomplete) {
+      status("answer-status","답변이 잘린 것 같아요. 아래 요청을 같은 채팅에 보내고 ‘계속’부터 여기에 붙여넣으세요.",true);
+      repairText = "직전 답변이 잘렸어요. 첫 줄에는 계속 두 글자만 쓰고, 다음 줄부터 직전 답변의 마지막 줄을 처음부터 다시 써서 남은 줄만 끝까지 이어 주세요. 같은 일반 텍스트 형식으로 코드 블록과 해설 없이 마지막 줄은 끝으로 써요.";
+    } else {
+      repairText = "확인한 글과 수치를 유지해 아래 문제를 고쳐요. 코드 블록과 설명 없이 기존 형식 그대로 짧게 전체를 다시 보내 주세요.\n" + error.message;
+    }
     $("repair").hidden = !$("answer").value.trim();
   }
 }
+$("answer").onpaste = event => {
+  const field = event.currentTarget;
+  const extra = event.clipboardData?.getData("text/plain").trim();
+  if (!/^계속\s*\n/.test(extra) || !isBrief(field.value) || /^끝\s*$/m.test(field.value)) return;
+  // Keep the first part even when the mobile paste menu selects the entire field.
+  event.preventDefault();
+  field.value = field.value.trimEnd() + "\n" + extra;
+  field.dispatchEvent(new Event("input"));
+};
 $("answer").oninput = () => {
   revision++;
   status("answer-status","");

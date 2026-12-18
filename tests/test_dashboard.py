@@ -13,20 +13,21 @@ class ReportTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((ROOT / "examples/demo.json").read_text(encoding="utf-8"))
 
-    def test_portal_prompt_has_complete_json_example(self):
+    def test_portal_prompt_has_complete_text_layout(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         data = html.split('<script type="application/json" id="portal-data">', 1)[1].split("</script>", 1)[0]
         prompt = json.loads(data)["prompt"]
         self.assertTrue(prompt.rstrip().endswith("[요청문 끝]"))
         self.assertIn("media_url", prompt)
         self.assertIn("{{COMMENTS}}", prompt)
-        self.assertEqual(prompt.count("\n```json\n"), 1)
-        self.assertEqual(prompt.count("\n```\n"), 1)
-        example = json.loads(prompt.split("\n```json\n")[1].split("\n```\n")[0])
-        self.assertEqual(example["v"], 1)
-        self.assertIn("principles", example["account"])
-        self.assertIn("growthReview", example["account"])
-        self.assertIn("observation", example["posts"][0]["analysis"])
+        self.assertNotIn("```", prompt)
+        self.assertIn("계정|@실제아이디", prompt)
+        self.assertIn("평가|원칙번호|충족,일부,어려움", prompt)
+        self.assertIn("\n끝\n", prompt)
+        rules = json.loads(data)["rules"]
+        self.assertEqual(len(set(rules)), 12)
+        for i, rule in enumerate(rules, 1):
+            self.assertIn(f"{i}. {rule} — ", prompt)
 
     def test_demo_reproducible(self):
         renderer.validate(self.data)
@@ -122,10 +123,12 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(account["principles"]["items"], checks)
 
     def test_tally_uses_applicable_posts_and_survives_reload(self):
-        cases = [(7, 2, 1, "excellent"), (8, 1, 1, "excellent"), (7, 1, 2, "fair"),
-                 (6, 4, 0, "fair"), (6, 0, 4, "weak"), (0, 3, 0, "fair"),
-                 (0, 0, 3, "weak"), (3, 0, 0, "excellent"), (0, 0, 2, "unverified"),
-                 (2, 0, 0, "unverified"), (0, 0, 0, "unverified")]
+        cases = [(7, 2, 1, "excellent"), (8, 1, 1, "excellent"), (7, 1, 2, "excellent"),
+                 (6, 4, 0, "excellent"), (6, 0, 4, "weak"), (0, 3, 0, "fair"),
+                 (0, 0, 3, "weak"), (3, 0, 0, "excellent"), (0, 0, 2, "weak"),
+                 (2, 0, 0, "excellent"), (1, 1, 0, "excellent"), (0, 1, 0, "fair"),
+                 (1, 0, 0, "excellent"), (2, 2, 1, "excellent"), (3, 0, 1, "excellent"),
+                 (7, 0, 3, "fair"), (1, 3, 1, "fair"), (0, 0, 0, "unverified")]
         review = self.data["account"]["principles"]
         review["items"] = [
             {"rule": str(i), "status": "fair", "advice": "제안", "evidence": "내용",

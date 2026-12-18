@@ -117,7 +117,7 @@
      <span class="tile" id="destination"></span>
     </div>
     <h3 tabindex="-1" id="send-title"></h3>
-    <p><span id="copied" hidden>요청문을 복사했어요. </span>새 채팅에 붙여넣고 전송하세요. 답변이 오면 코드 블록을 복사해 돌아오세요.</p>
+    <p><span id="copied" hidden>요청문을 복사했어요. </span>새 채팅에 붙여넣고 전송하세요. ‘계정’부터 ‘끝’까지 답변을 복사해 돌아오세요.</p>
     <a id="ai-link" target="_blank" rel="noopener noreferrer"></a>
     <details id="prompt-preview"><summary>요청문 확인하기</summary>
      <textarea id="prompt-text" rows="5" aria-label="분석 요청문" readonly></textarea>
@@ -132,7 +132,7 @@
    </section>
    <section class="guide-step" data-action="내 리포트 보기" hidden>
     <h3 tabindex="-1">답변을 붙여넣어요</h3>
-    <p>코드 블록 전체나 안에 있는 JSON을 붙여넣으세요. JSON, TXT 파일도 열 수 있어요.</p>
+    <p>‘계정’부터 ‘끝’까지 붙여넣으세요. 이전 JSON 답변과 TXT 파일도 열 수 있어요.</p>
     <div class="answer-heading">
      <label for="answer">분석 답변</label>
      <label class="file" for="file">파일 열기</label>
@@ -159,6 +159,7 @@
 <script type="application/json" id="portal-data">__PORTAL_DATA__</script>
 <script>
 __PORTAL_ART__
+__PORTAL_BRIEF__
 __PORTAL_JS__
 </script>
 </body>

@@ -41,14 +41,15 @@ rules = [
     for line in (ROOT / "docs/writing-principles.md").read_text(encoding="utf-8").splitlines()
     if line.startswith("| ") and line.count("|") == 3 and not line.startswith(("| ---", "| 항목"))
 ]
-prompt = (SITE / "prompt.txt").read_text(encoding="utf-8").replace("{{RULES}}", "\n".join(rules))
-portal_data = json.dumps({"report": report, "demo": demo, "example": example, "prompt": prompt}, ensure_ascii=False).replace("<", "\\u003c")
+prompt = (SITE / "prompt.txt").read_text(encoding="utf-8").replace("{{RULES}}", "\n".join(f"{i}. {rule}" for i, rule in enumerate(rules, 1)))
+portal_data = json.dumps({"report": report, "demo": demo, "example": example, "prompt": prompt, "rules": [rule.split(" — ")[0] for rule in rules]}, ensure_ascii=False).replace("<", "\\u003c")
 icon = base64.b64encode((SKILL / "assets/threads-icon.svg").read_bytes()).decode("ascii")
 poster = base64.b64encode((SITE / "logo-preview.png").read_bytes()).decode("ascii")
 page = (SITE / "index.template.html").read_text(encoding="utf-8")
 values = {
     "__PORTAL_STYLE__": (SITE / "style.css").read_text(encoding="utf-8"),
     "__PORTAL_ART__": (SITE / "intro.js").read_text(encoding="utf-8"),
+    "__PORTAL_BRIEF__": (SITE / "brief.js").read_text(encoding="utf-8"),
     "__PORTAL_JS__": (SITE / "app.js").read_text(encoding="utf-8"),
     "__PORTAL_DATA__": portal_data,
     "__PORTAL_ICON__": "data:image/svg+xml;base64," + icon,

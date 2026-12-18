@@ -73,28 +73,45 @@ main{width:min(calc(100% - var(--rail)),1288px);margin-left:max(var(--rail),calc
 .section-head{justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:20px}
 .quiet,.caption{color:var(--muted);font-size:13px;font-weight:550}
 #check-count,#mix-count{font-weight:650;font-size:14px}
-#grades,#metric-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
-#grades button,#metric-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:700;line-height:1.4;padding:7px 11px;border-radius:8px;color:var(--body);background:var(--wash);transition:background .2s,color .2s}
-#grades button:hover,#metric-buttons button:hover{background:var(--track)}
-#grades button[aria-pressed=true],#metric-buttons button[aria-pressed=true]{background:var(--text);color:var(--paper)}
+#metric-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+#metric-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:700;line-height:1.4;padding:7px 11px;border-radius:8px;color:var(--body);background:var(--wash);transition:background .2s,color .2s}
+#metric-buttons button:hover{background:var(--track)}
+#metric-buttons button[aria-pressed=true]{background:var(--text);color:var(--paper)}
 .excellent{--status:var(--good);--badge:var(--goodbg);--dot:#12b989}
 .fair{--status:var(--fair);--badge:var(--fairbg);--dot:#eea438}
 .weak{--status:var(--poor);--badge:var(--poorbg);--dot:#ed5679}
 .unverified{--status:var(--muted);--badge:var(--track);--dot:#969bb2}
-#grades button:not(:first-child):before{content:"";background:var(--dot);width:7px;height:7px;border-radius:50%}
 summary{display:flex;align-items:center;gap:12px;list-style:none;min-height:54px;font-size:15px;font-weight:700;line-height:1.5;padding:12px 0}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"";border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;width:7px;height:7px;transform:translateY(-2px) rotate(45deg);margin-left:auto;margin-right:5px;color:var(--muted);flex:none;transition:transform .25s var(--ease)}
 details[open]>summary:after{transform:translateY(2px) rotate(225deg)}
 details[open]>summary,summary:hover{color:var(--main)}
 details+details,#repeat-evidence:not([hidden])+#role-mix,footer{border-top:1px solid var(--line)}
-#checks{border-top:1px solid var(--line)}
-#checks details[hidden]+details{border-top:0}
-.check-status,.growth-kind{color:var(--status);background:var(--badge);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-width:51px;padding:4px 10px;border-radius:7px;white-space:nowrap;flex:none}
-.check-status{margin-left:auto}
-.check-entry summary:after,.post-entry summary:after{margin-left:5px}
-.check-entry summary .ico{color:var(--muted);width:18px;height:18px}
-.check-caption{display:block;margin-top:3px;font-size:12px;font-weight:550;color:var(--muted);font-variant-numeric:tabular-nums;word-break:keep-all}
+#checks .check-entry{border-top:0;border-bottom:1px solid var(--line)}
+.growth-kind{color:var(--status);background:var(--badge);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-width:51px;padding:4px 10px;border-radius:7px;white-space:nowrap;flex:none}
+.post-entry summary:after{margin-left:5px}
+#grades{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0 0 4px;padding:4px;background:var(--wash);border-radius:14px}
+#grades button{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:2px;min-height:61px;border-radius:10px;font-size:12px;font-weight:700;color:var(--body);line-height:1.3;transition:background .18s,color .18s}
+#grades strong{font-size:20px;letter-spacing:-.035em;color:var(--status,var(--text))}
+#grades button:enabled:hover{background:var(--track)}
+#grades button[aria-pressed=true],#grades button[aria-pressed=true]:hover{background:var(--status,var(--text));color:var(--paper)}
+#grades button[aria-pressed=true] strong,#grades button:disabled strong{color:inherit}
+#grades button:disabled{cursor:default;color:var(--muted);font-weight:500}
+#grades button:disabled strong{font-weight:500}
+#checks .check-entry>summary{gap:14px;padding:14px 0;min-height:78px;letter-spacing:-.025em;font-weight:800}
+#checks .check-entry>summary:after{margin-left:auto}
+.check-status{position:relative;display:grid;place-items:center;color:var(--status);width:54px;height:54px;flex:none;font-size:14px;font-weight:900;letter-spacing:-.06em;line-height:1;transform:rotate(-7deg)}
+.check-status svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.check-caption{display:block;margin-top:4px;font-size:12px;font-weight:550;color:var(--muted);font-variant-numeric:tabular-nums;word-break:keep-all;letter-spacing:-.015em}
+@media(max-width:540px){
+ #checks .check-entry>summary{gap:11px;padding:12px 0}
+ .check-status{width:49px;height:49px;font-size:13px}
+}
+@media(max-width:355px){
+ #checks .check-entry>summary{gap:8px}
+ .check-status{width:44px;height:44px;font-size:12px}
+ .check-caption{font-size:11px}
+}
 #check-scope{margin-top:10px}
 .check-guide summary{font-size:13px;min-height:44px;width:fit-content}
 .check-guide p{font-size:13px;line-height:1.7;color:var(--body)}
@@ -207,7 +224,6 @@ footer summary{font-size:15px}
  #rail{padding-inline:11px}
  #rail nav a,.rail-end>a{gap:10px;font-size:14px}
  .home{font-size:19px}
- #grades button{padding:7px 8px}
 }
 @media(max-width:1050px){
  :root{--rail:0px}
@@ -264,8 +280,8 @@ footer summary{font-size:15px}
  .section-head{margin-bottom:14px;gap:8px}
  h2{font-size:18px}
  .section-head .quiet,#check-count,#mix-count,.quiet{font-size:12px}
- #grades,#metric-buttons{gap:5px}
- #grades button,#metric-buttons button{padding:7px 9px;font-size:12px}
+ #metric-buttons{gap:5px}
+ #metric-buttons button{padding:7px 9px;font-size:12px}
  .check-entry summary:after,.post-entry summary:after{margin-left:2px}
  .check-detail,.entry-detail,.growth-detail,.guide-entry dl,.repeat-body{padding:16px;font-size:14px}
  .comparison th:first-child{width:32%}
@@ -294,16 +310,12 @@ footer summary{font-size:15px}
  .cover-acts{margin-top:20px;gap:10px 14px;max-width:100%}
  .cover-acts>*{font-size:12px}
  .cover-acts button{padding:10px 12px}
- #grades button{padding:7px 6px;gap:4px}
- .check-status{min-width:43px;padding:4px 7px}
- #grades button:not(:first-child):before{width:5px;height:5px}
  #period{font-size:11px}
 }
 @media(max-width:374px){
  #overview{row-gap:7px}
  #access{font-size:10px}
  .cover-acts{gap:9px}
- .check-entry summary .ico{display:none}
  .tools button,#theme{width:30px}
  .direction-plan{grid-template-columns:1fr}
 }
@@ -427,7 +439,6 @@ footer summary{font-size:15px}
 @media(max-width:730px){
  #versus{grid-template-columns:minmax(0,1fr)}
  #plot .point[data-marker=""]{width:11px;height:11px}
- #grades button{min-height:35px}
  #toc.more{mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 36px),transparent)}
  #toc.before{mask-image:linear-gradient(to right,transparent,#000 33px)}
  #toc.more.before{mask-image:linear-gradient(to right,transparent,#000 33px,#000 calc(100% - 36px),transparent)}
@@ -525,10 +536,5 @@ footer summary{font-size:15px}
   .cover p { max-width:61% }
   #replay { width:32px; height:32px; bottom:10px; right:10px }
   .cover-acts { max-width:calc(100% - 32px) }
-}
-@media(max-width:355px) {
-  #grades { gap:3px }
-  #grades button { padding-inline:5px; gap:3px }
-  #grades button:not(:first-child):before { display:none }
 }
 @media print { #replay { display:none } }

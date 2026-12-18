@@ -82,28 +82,45 @@ main{width:min(calc(100% - var(--rail)),1288px);margin-left:max(var(--rail),calc
 .section-head{justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:20px}
 .quiet,.caption{color:var(--muted);font-size:13px;font-weight:550}
 #check-count,#mix-count{font-weight:650;font-size:14px}
-#grades,#metric-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
-#grades button,#metric-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:700;line-height:1.4;padding:7px 11px;border-radius:8px;color:var(--body);background:var(--wash);transition:background .2s,color .2s}
-#grades button:hover,#metric-buttons button:hover{background:var(--track)}
-#grades button[aria-pressed=true],#metric-buttons button[aria-pressed=true]{background:var(--text);color:var(--paper)}
+#metric-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+#metric-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:700;line-height:1.4;padding:7px 11px;border-radius:8px;color:var(--body);background:var(--wash);transition:background .2s,color .2s}
+#metric-buttons button:hover{background:var(--track)}
+#metric-buttons button[aria-pressed=true]{background:var(--text);color:var(--paper)}
 .excellent{--status:var(--good);--badge:var(--goodbg);--dot:#12b989}
 .fair{--status:var(--fair);--badge:var(--fairbg);--dot:#eea438}
 .weak{--status:var(--poor);--badge:var(--poorbg);--dot:#ed5679}
 .unverified{--status:var(--muted);--badge:var(--track);--dot:#969bb2}
-#grades button:not(:first-child):before{content:"";background:var(--dot);width:7px;height:7px;border-radius:50%}
 summary{display:flex;align-items:center;gap:12px;list-style:none;min-height:54px;font-size:15px;font-weight:700;line-height:1.5;padding:12px 0}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"";border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;width:7px;height:7px;transform:translateY(-2px) rotate(45deg);margin-left:auto;margin-right:5px;color:var(--muted);flex:none;transition:transform .25s var(--ease)}
 details[open]>summary:after{transform:translateY(2px) rotate(225deg)}
 details[open]>summary,summary:hover{color:var(--main)}
 details+details,#repeat-evidence:not([hidden])+#role-mix,footer{border-top:1px solid var(--line)}
-#checks{border-top:1px solid var(--line)}
-#checks details[hidden]+details{border-top:0}
-.check-status,.growth-kind{color:var(--status);background:var(--badge);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-width:51px;padding:4px 10px;border-radius:7px;white-space:nowrap;flex:none}
-.check-status{margin-left:auto}
-.check-entry summary:after,.post-entry summary:after{margin-left:5px}
-.check-entry summary .ico{color:var(--muted);width:18px;height:18px}
-.check-caption{display:block;margin-top:3px;font-size:12px;font-weight:550;color:var(--muted);font-variant-numeric:tabular-nums;word-break:keep-all}
+#checks .check-entry{border-top:0;border-bottom:1px solid var(--line)}
+.growth-kind{color:var(--status);background:var(--badge);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-width:51px;padding:4px 10px;border-radius:7px;white-space:nowrap;flex:none}
+.post-entry summary:after{margin-left:5px}
+#grades{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0 0 4px;padding:4px;background:var(--wash);border-radius:14px}
+#grades button{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:2px;min-height:61px;border-radius:10px;font-size:12px;font-weight:700;color:var(--body);line-height:1.3;transition:background .18s,color .18s}
+#grades strong{font-size:20px;letter-spacing:-.035em;color:var(--status,var(--text))}
+#grades button:enabled:hover{background:var(--track)}
+#grades button[aria-pressed=true],#grades button[aria-pressed=true]:hover{background:var(--status,var(--text));color:var(--paper)}
+#grades button[aria-pressed=true] strong,#grades button:disabled strong{color:inherit}
+#grades button:disabled{cursor:default;color:var(--muted);font-weight:500}
+#grades button:disabled strong{font-weight:500}
+#checks .check-entry>summary{gap:14px;padding:14px 0;min-height:78px;letter-spacing:-.025em;font-weight:800}
+#checks .check-entry>summary:after{margin-left:auto}
+.check-status{position:relative;display:grid;place-items:center;color:var(--status);width:54px;height:54px;flex:none;font-size:14px;font-weight:900;letter-spacing:-.06em;line-height:1;transform:rotate(-7deg)}
+.check-status svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.check-caption{display:block;margin-top:4px;font-size:12px;font-weight:550;color:var(--muted);font-variant-numeric:tabular-nums;word-break:keep-all;letter-spacing:-.015em}
+@media(max-width:540px){
+ #checks .check-entry>summary{gap:11px;padding:12px 0}
+ .check-status{width:49px;height:49px;font-size:13px}
+}
+@media(max-width:355px){
+ #checks .check-entry>summary{gap:8px}
+ .check-status{width:44px;height:44px;font-size:12px}
+ .check-caption{font-size:11px}
+}
 #check-scope{margin-top:10px}
 .check-guide summary{font-size:13px;min-height:44px;width:fit-content}
 .check-guide p{font-size:13px;line-height:1.7;color:var(--body)}
@@ -216,7 +233,6 @@ footer summary{font-size:15px}
  #rail{padding-inline:11px}
  #rail nav a,.rail-end>a{gap:10px;font-size:14px}
  .home{font-size:19px}
- #grades button{padding:7px 8px}
 }
 @media(max-width:1050px){
  :root{--rail:0px}
@@ -273,8 +289,8 @@ footer summary{font-size:15px}
  .section-head{margin-bottom:14px;gap:8px}
  h2{font-size:18px}
  .section-head .quiet,#check-count,#mix-count,.quiet{font-size:12px}
- #grades,#metric-buttons{gap:5px}
- #grades button,#metric-buttons button{padding:7px 9px;font-size:12px}
+ #metric-buttons{gap:5px}
+ #metric-buttons button{padding:7px 9px;font-size:12px}
  .check-entry summary:after,.post-entry summary:after{margin-left:2px}
  .check-detail,.entry-detail,.growth-detail,.guide-entry dl,.repeat-body{padding:16px;font-size:14px}
  .comparison th:first-child{width:32%}
@@ -303,16 +319,12 @@ footer summary{font-size:15px}
  .cover-acts{margin-top:20px;gap:10px 14px;max-width:100%}
  .cover-acts>*{font-size:12px}
  .cover-acts button{padding:10px 12px}
- #grades button{padding:7px 6px;gap:4px}
- .check-status{min-width:43px;padding:4px 7px}
- #grades button:not(:first-child):before{width:5px;height:5px}
  #period{font-size:11px}
 }
 @media(max-width:374px){
  #overview{row-gap:7px}
  #access{font-size:10px}
  .cover-acts{gap:9px}
- .check-entry summary .ico{display:none}
  .tools button,#theme{width:30px}
  .direction-plan{grid-template-columns:1fr}
 }
@@ -436,7 +448,6 @@ footer summary{font-size:15px}
 @media(max-width:730px){
  #versus{grid-template-columns:minmax(0,1fr)}
  #plot .point[data-marker=""]{width:11px;height:11px}
- #grades button{min-height:35px}
  #toc.more{mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 36px),transparent)}
  #toc.before{mask-image:linear-gradient(to right,transparent,#000 33px)}
  #toc.more.before{mask-image:linear-gradient(to right,transparent,#000 33px,#000 calc(100% - 36px),transparent)}
@@ -535,11 +546,6 @@ footer summary{font-size:15px}
   #replay { width:32px; height:32px; bottom:10px; right:10px }
   .cover-acts { max-width:calc(100% - 32px) }
 }
-@media(max-width:355px) {
-  #grades { gap:3px }
-  #grades button { padding-inline:5px; gap:3px }
-  #grades button:not(:first-child):before { display:none }
-}
 @media print { #replay { display:none } }
 
 </style>
@@ -585,7 +591,7 @@ footer summary{font-size:15px}
  </section>
  <div class="duo">
   <section id="writing-checklist" class="panel" aria-labelledby="check-title" hidden>
-   <div class="section-head"><h2 id="check-title">빌리쌤 원칙 체크리스트</h2><span id="check-count" class="quiet"></span></div>
+   <div class="section-head"><h2 id="check-title">빌리쌤 원칙 체크리스트</h2><span id="check-count" class="quiet" aria-live="polite"></span></div>
    <div id="grades" role="group" aria-label="평가 필터"></div>
    <div id="checks"></div>
    <p id="check-scope" class="quiet"></p>
@@ -1354,10 +1360,52 @@ function principleLinks(urls) {
   }
   return list;
 }
+// Each mark has its own silhouette so the grades also work in monochrome.
+function gradeStamp(grade,label) {
+  const mark = make("span","check-status "+grade,label);
+  const svg = document.createElementNS(svgNS,"svg");
+  svg.setAttribute("viewBox","0 0 64 64");
+  svg.setAttribute("aria-hidden","true");
+  function draw(d,width,fill="none") {
+    const path = document.createElementNS(svgNS,"path");
+    path.setAttribute("d",d);
+    path.setAttribute("stroke-width",width);
+    path.setAttribute("fill",fill);
+    svg.append(path);
+  }
+  const ring = "M32 3a29 29 0 1 1 0 58a29 29 0 1 1 0-58Z";
+  if (grade === "excellent") {
+    let edge = "";
+    for (let i=0;i<32;i++) {
+      const a = i*Math.PI/16, r = i%2 ? 27.6 : 30.8;
+      edge += (i ? "L" : "M")+(32+r*Math.cos(a))+" "+(32+r*Math.sin(a));
+    }
+    draw(edge+"Z",2.1);
+    draw("M32 8a24 24 0 1 1 0 48a24 24 0 1 1 0-48Z",1.1);
+    draw("M32 10.5l1.7 4 4.3.4-3.3 2.9 1 4.1-3.7-2.2-3.7 2.2 1-4.1-3.3-2.9 4.3-.4Z",0,"currentColor");
+    draw("M22 44q10 9 20 0",2.1);
+  } else if (grade === "fair") {
+    draw(ring,2.5);
+    draw("M32 7a25 25 0 1 1 0 50a25 25 0 1 1 0-50Z",1);
+    draw("M19 18h7m12 0h7M19 46h7m12 0h7",1.6);
+    draw("M32 14l3.5 4-3.5 4-3.5-4ZM32 42l3.5 4-3.5 4-3.5-4Z",0,"currentColor");
+  } else if (grade === "weak") {
+    draw("M17 5H47L59 17V47L47 59H17L5 47V17Z",2.6);
+    draw("M19 10H45L54 19V45L45 54H19L10 45V19Z",1);
+    draw("M22 18h20M22 46h20",2);
+  } else {
+    draw(ring,2.2);
+    svg.firstChild.setAttribute("stroke-dasharray","4 4");
+    draw("M25 17h14M25 47h14",2);
+  }
+  mark.append(svg);
+  return mark;
+}
+
 function renderChecklist() {
   if (!reviewItems) return;
   const legacyGrades = {met:"excellent",improve:"fair"};
-  const states = {excellent:"우수",fair:"보통",weak:"미흡",unverified:"평가 보류"};
+  const states = {excellent:"우수",fair:"보통",weak:"미흡",unverified:"보류"};
   $("#check-scope").textContent = reviewItems.scope;
   $("#check-count").textContent=reviewItems.items.length+"개 항목";
   if(!(account.growthReview?.sources?.length || account.billyReview))$("#check-title").textContent="글쓰기 원칙 체크리스트";
@@ -1367,8 +1415,8 @@ function renderChecklist() {
     const guide = make("details","check-guide");
     guide.append(make("summary","","도장 기준"));
     if (counted) {
-      guide.append(make("p","","각 원칙에 해당하는 글만 세요. 3편 미만이면 평가를 보류해요."),
-        make("p","","우수는 충족이 70% 이상이고 전달이 어려운 글이 10% 이하일 때예요. 전달이 어려운 글이 40% 이상이면 미흡, 나머지는 보통이에요."));
+      guide.append(make("p","","원칙에 맞는 글이 한 편이라도 있으면 평가해요. 1~2편은 참고용이고, 해당 글이 없거나 집계가 잘못된 경우에만 보류해요."),
+        make("p","","충족은 1점, 일부 충족은 0.5점이에요. 전체 가능 점수의 60% 이상이고 전달이 어려운 글이 25% 이하면 우수예요. 전달이 어려운 글이 40% 이상이면 미흡, 나머지는 보통이에요."));
     }
     if (paired) guide.append(make("p","","편수 없이 두 사례만 평가한 항목은 보통과 우수가 만나면 우수, 보통과 미흡은 미흡으로 표시해요. 우수와 미흡이 맞서면 보통으로 보고, 보류한 사례는 제외해요."));
     $("#check-scope").after(guide);
@@ -1379,20 +1427,19 @@ function renderChecklist() {
     const heading = make("summary","disclosure-summary");
     const body = make("div","check-detail");
     const grade = legacyGrades[status] || status;
-    const stampClass = grade === "unverified" ? "" : " stamp";
     item.dataset.grade = grade;
     const title = make("span","",rule);
-    heading.append(icon(ruleIcon(rule)),title,make("span","check-status " + grade + stampClass,states[grade]));
+    heading.append(gradeStamp(grade,states[grade]),title);
     if (tally) {
       const {clear,partial,blocked} = tally;
       const n = clear + partial + blocked;
-      const summary = n >= 3
-        ? "충족 "+clear+"/"+n+"편 · 전달 어려움 "+blocked+"편"
-        : n ? "대상 "+n+"편 · 3편부터 평가" : "확인할 자료 부족";
+      const summary = n ? (n < 3 ? "참고 · " : "") + n+"편 중 "+clear+"편 충족" + (partial ? " · 일부 "+partial+"편" : "") : "평가할 글이 없어요";
       title.append(make("small","check-caption",summary));
-      if (n >= 3 && partial) {
+      if (n) {
         const breakdown = make("div","check-breakdown");
-        breakdown.append(make("span","","일부 충족 "+partial+"편"),make("span","","글 안에서 단서를 더 찾아야 해요."));
+        for (const [name,count] of [["충족",clear],["일부 충족",partial],["전달 어려움",blocked]]) {
+          breakdown.append(make("span","",name+" "+count+"편"));
+        }
         body.append(breakdown);
       }
     } else if (tally === null) {
@@ -1414,8 +1461,12 @@ function renderChecklist() {
       }
       body.append(notes);
     } else {
-      addCheckExample(body,{evidence,example});
-      body.append(make("p","",advice));
+      const notes = make("dl","check-evidence");
+      const detail = make("dd");
+      addCheckExample(detail,{evidence,example});
+      notes.append(make("dt","",grade === "unverified" ? "확인 범위" : "판정 근거"),detail,
+        make("dt","","다음 글 제안"),make("dd","",advice));
+      body.append(notes);
     }
     const sources = principleLinks(sourceUrls);
     if (sources.childElementCount) body.append(sources);
@@ -1426,18 +1477,20 @@ function renderChecklist() {
   $("#writing-checklist").hidden = false;
   const checks=[...$("#checks").children];
   for(const [value,name] of Object.entries({all:"전체",...states})){
-   const count=checks.filter(c=>c.dataset.grade===value).length;
-   if(!count && value!=="all") continue;
-   const f=chip((value==="unverified"?"보류":name)+(count?" "+count:""),"grade",value);
+   const count=value === "all" ? checks.length : checks.filter(c=>c.dataset.grade===value).length;
+   const f=chip(name,"grade",value);
+   f.append(make("strong","",String(count)));
+   f.setAttribute("aria-label",name+" "+count+"개");
+   f.disabled=!count;
    f.className=value;
    f.setAttribute("aria-pressed",value==="all");
    f.onclick=()=>{
     for(const el of $("#grades").children)el.setAttribute("aria-pressed",el===f);
+    $("#check-count").textContent = value==="all" ? count+"개 항목" : name+" "+count+"개";
     for(const check of checks) {
-      const wasHidden=check.hidden;
       check.hidden=value!=="all" && check.dataset.grade!==value;
-      if(wasHidden && !check.hidden) play(check.querySelector(".check-status"),
-        {opacity:0,transform:"scale(1.38) rotate(-6deg)"},{opacity:1,transform:"scale(1) rotate(0)"},250);
+      if (!check.hidden) play(check.querySelector(".check-status"),
+        {opacity:.3,transform:"scale(1.21) rotate(-12deg)"},{opacity:1,transform:"scale(1) rotate(-7deg)"},210);
     }
    };
    $("#grades").append(f);
@@ -1694,10 +1747,6 @@ function icon(name){
  const s=document.createElementNS(svgNS,"svg"),p=document.createElementNS(svgNS,"path");
  for(const [k,v] of Object.entries({viewBox:"0 0 24 24",class:"ico",fill:"none",stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))s.setAttribute(k,v);
  p.setAttribute("d",paths[name]);s.append(p);return s;
-}
-function ruleIcon(text){
- for(const [word,name] of [["판단이 바뀐 과정","compass"],["근거와 적용 범위","book"],["실험","lab"],["독자 반응","chat"],["독자","people"],["첫 문","type"],["메시지","target"],["비교","scale"],["행동","cursor"],["질문","help"],["연결","chain"],["반응","bars"]])if(text.includes(word))return name;
- return "eye";
 }
 const colors=["#6055e9","#9783fa","#5d9af7","#35c5b0","#f6b853","#f48173","#cf7ed7","#b7bed3"];
 const paint=index=>colors[index]||"hsl("+Math.round(index*137.51%360)+" 58% 56%)";

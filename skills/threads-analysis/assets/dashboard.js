@@ -151,10 +151,52 @@ function principleLinks(urls) {
   }
   return list;
 }
+// Each mark has its own silhouette so the grades also work in monochrome.
+function gradeStamp(grade,label) {
+  const mark = make("span","check-status "+grade,label);
+  const svg = document.createElementNS(svgNS,"svg");
+  svg.setAttribute("viewBox","0 0 64 64");
+  svg.setAttribute("aria-hidden","true");
+  function draw(d,width,fill="none") {
+    const path = document.createElementNS(svgNS,"path");
+    path.setAttribute("d",d);
+    path.setAttribute("stroke-width",width);
+    path.setAttribute("fill",fill);
+    svg.append(path);
+  }
+  const ring = "M32 3a29 29 0 1 1 0 58a29 29 0 1 1 0-58Z";
+  if (grade === "excellent") {
+    let edge = "";
+    for (let i=0;i<32;i++) {
+      const a = i*Math.PI/16, r = i%2 ? 27.6 : 30.8;
+      edge += (i ? "L" : "M")+(32+r*Math.cos(a))+" "+(32+r*Math.sin(a));
+    }
+    draw(edge+"Z",2.1);
+    draw("M32 8a24 24 0 1 1 0 48a24 24 0 1 1 0-48Z",1.1);
+    draw("M32 10.5l1.7 4 4.3.4-3.3 2.9 1 4.1-3.7-2.2-3.7 2.2 1-4.1-3.3-2.9 4.3-.4Z",0,"currentColor");
+    draw("M22 44q10 9 20 0",2.1);
+  } else if (grade === "fair") {
+    draw(ring,2.5);
+    draw("M32 7a25 25 0 1 1 0 50a25 25 0 1 1 0-50Z",1);
+    draw("M19 18h7m12 0h7M19 46h7m12 0h7",1.6);
+    draw("M32 14l3.5 4-3.5 4-3.5-4ZM32 42l3.5 4-3.5 4-3.5-4Z",0,"currentColor");
+  } else if (grade === "weak") {
+    draw("M17 5H47L59 17V47L47 59H17L5 47V17Z",2.6);
+    draw("M19 10H45L54 19V45L45 54H19L10 45V19Z",1);
+    draw("M22 18h20M22 46h20",2);
+  } else {
+    draw(ring,2.2);
+    svg.firstChild.setAttribute("stroke-dasharray","4 4");
+    draw("M25 17h14M25 47h14",2);
+  }
+  mark.append(svg);
+  return mark;
+}
+
 function renderChecklist() {
   if (!reviewItems) return;
   const legacyGrades = {met:"excellent",improve:"fair"};
-  const states = {excellent:"우수",fair:"보통",weak:"미흡",unverified:"평가 보류"};
+  const states = {excellent:"우수",fair:"보통",weak:"미흡",unverified:"보류"};
   $("#check-scope").textContent = reviewItems.scope;
   $("#check-count").textContent=reviewItems.items.length+"개 항목";
   if(!(account.growthReview?.sources?.length || account.billyReview))$("#check-title").textContent="글쓰기 원칙 체크리스트";
@@ -164,8 +206,8 @@ function renderChecklist() {
     const guide = make("details","check-guide");
     guide.append(make("summary","","도장 기준"));
     if (counted) {
-      guide.append(make("p","","각 원칙에 해당하는 글만 세요. 3편 미만이면 평가를 보류해요."),
-        make("p","","우수는 충족이 70% 이상이고 전달이 어려운 글이 10% 이하일 때예요. 전달이 어려운 글이 40% 이상이면 미흡, 나머지는 보통이에요."));
+      guide.append(make("p","","원칙에 맞는 글이 한 편이라도 있으면 평가해요. 1~2편은 참고용이고, 해당 글이 없거나 집계가 잘못된 경우에만 보류해요."),
+        make("p","","충족은 1점, 일부 충족은 0.5점이에요. 전체 가능 점수의 60% 이상이고 전달이 어려운 글이 25% 이하면 우수예요. 전달이 어려운 글이 40% 이상이면 미흡, 나머지는 보통이에요."));
     }
     if (paired) guide.append(make("p","","편수 없이 두 사례만 평가한 항목은 보통과 우수가 만나면 우수, 보통과 미흡은 미흡으로 표시해요. 우수와 미흡이 맞서면 보통으로 보고, 보류한 사례는 제외해요."));
     $("#check-scope").after(guide);
@@ -176,20 +218,19 @@ function renderChecklist() {
     const heading = make("summary","disclosure-summary");
     const body = make("div","check-detail");
     const grade = legacyGrades[status] || status;
-    const stampClass = grade === "unverified" ? "" : " stamp";
     item.dataset.grade = grade;
     const title = make("span","",rule);
-    heading.append(icon(ruleIcon(rule)),title,make("span","check-status " + grade + stampClass,states[grade]));
+    heading.append(gradeStamp(grade,states[grade]),title);
     if (tally) {
       const {clear,partial,blocked} = tally;
       const n = clear + partial + blocked;
-      const summary = n >= 3
-        ? "충족 "+clear+"/"+n+"편 · 전달 어려움 "+blocked+"편"
-        : n ? "대상 "+n+"편 · 3편부터 평가" : "확인할 자료 부족";
+      const summary = n ? (n < 3 ? "참고 · " : "") + n+"편 중 "+clear+"편 충족" + (partial ? " · 일부 "+partial+"편" : "") : "평가할 글이 없어요";
       title.append(make("small","check-caption",summary));
-      if (n >= 3 && partial) {
+      if (n) {
         const breakdown = make("div","check-breakdown");
-        breakdown.append(make("span","","일부 충족 "+partial+"편"),make("span","","글 안에서 단서를 더 찾아야 해요."));
+        for (const [name,count] of [["충족",clear],["일부 충족",partial],["전달 어려움",blocked]]) {
+          breakdown.append(make("span","",name+" "+count+"편"));
+        }
         body.append(breakdown);
       }
     } else if (tally === null) {
@@ -211,8 +252,12 @@ function renderChecklist() {
       }
       body.append(notes);
     } else {
-      addCheckExample(body,{evidence,example});
-      body.append(make("p","",advice));
+      const notes = make("dl","check-evidence");
+      const detail = make("dd");
+      addCheckExample(detail,{evidence,example});
+      notes.append(make("dt","",grade === "unverified" ? "확인 범위" : "판정 근거"),detail,
+        make("dt","","다음 글 제안"),make("dd","",advice));
+      body.append(notes);
     }
     const sources = principleLinks(sourceUrls);
     if (sources.childElementCount) body.append(sources);
@@ -223,18 +268,20 @@ function renderChecklist() {
   $("#writing-checklist").hidden = false;
   const checks=[...$("#checks").children];
   for(const [value,name] of Object.entries({all:"전체",...states})){
-   const count=checks.filter(c=>c.dataset.grade===value).length;
-   if(!count && value!=="all") continue;
-   const f=chip((value==="unverified"?"보류":name)+(count?" "+count:""),"grade",value);
+   const count=value === "all" ? checks.length : checks.filter(c=>c.dataset.grade===value).length;
+   const f=chip(name,"grade",value);
+   f.append(make("strong","",String(count)));
+   f.setAttribute("aria-label",name+" "+count+"개");
+   f.disabled=!count;
    f.className=value;
    f.setAttribute("aria-pressed",value==="all");
    f.onclick=()=>{
     for(const el of $("#grades").children)el.setAttribute("aria-pressed",el===f);
+    $("#check-count").textContent = value==="all" ? count+"개 항목" : name+" "+count+"개";
     for(const check of checks) {
-      const wasHidden=check.hidden;
       check.hidden=value!=="all" && check.dataset.grade!==value;
-      if(wasHidden && !check.hidden) play(check.querySelector(".check-status"),
-        {opacity:0,transform:"scale(1.38) rotate(-6deg)"},{opacity:1,transform:"scale(1) rotate(0)"},250);
+      if (!check.hidden) play(check.querySelector(".check-status"),
+        {opacity:.3,transform:"scale(1.21) rotate(-12deg)"},{opacity:1,transform:"scale(1) rotate(-7deg)"},210);
     }
    };
    $("#grades").append(f);
@@ -491,10 +538,6 @@ function icon(name){
  const s=document.createElementNS(svgNS,"svg"),p=document.createElementNS(svgNS,"path");
  for(const [k,v] of Object.entries({viewBox:"0 0 24 24",class:"ico",fill:"none",stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))s.setAttribute(k,v);
  p.setAttribute("d",paths[name]);s.append(p);return s;
-}
-function ruleIcon(text){
- for(const [word,name] of [["판단이 바뀐 과정","compass"],["근거와 적용 범위","book"],["실험","lab"],["독자 반응","chat"],["독자","people"],["첫 문","type"],["메시지","target"],["비교","scale"],["행동","cursor"],["질문","help"],["연결","chain"],["반응","bars"]])if(text.includes(word))return name;
- return "eye";
 }
 const colors=["#6055e9","#9783fa","#5d9af7","#35c5b0","#f6b853","#f48173","#cf7ed7","#b7bed3"];
 const paint=index=>colors[index]||"hsl("+Math.round(index*137.51%360)+" 58% 56%)";

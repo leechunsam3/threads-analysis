@@ -119,9 +119,9 @@ def grade_check(item, post_count):
     item["tally"] = dict(zip(keys, values))
     clear, partial, blocked = values
     n = clear + partial + blocked
-    if n < 3:
+    if n == 0:
         item["status"] = "unverified"
-    elif 10 * clear >= 7 * n and 10 * blocked <= n:
+    elif 5 * (2 * clear + partial) >= 6 * n and 4 * blocked <= n:
         item["status"] = "excellent"
     elif 10 * blocked >= 4 * n:
         item["status"] = "weak"
