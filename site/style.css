@@ -64,6 +64,12 @@ svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-linecap:ro
 .wordmark,#demo { display:inline-flex; align-items:center; gap:7px; font-weight:800 }
 .wordmark { font-size:16px; letter-spacing:-.045em; text-shadow:0 2px 10px #0b0a1080 }
 .wordmark img { width:22px; height:22px; filter:brightness(0) invert(1) }
+.mast-actions { display:flex; align-items:center; gap:clamp(8px,3vw,16px) }
+.follow-link {
+  pointer-events:auto; display:inline-flex; align-items:center; gap:3px; min-height:44px;
+  color:#e1dce8; font-size:12px; font-weight:600; white-space:nowrap; text-shadow:0 2px 10px #0b0a1080;
+}
+.follow-link:hover { color:var(--paper); text-decoration:underline; text-underline-offset:3px }
 #demo { pointer-events:auto; position:relative; min-height:44px; padding:0; font-size:14px; gap:4px }
 #demo svg { width:16px; height:16px; transition:transform .3s var(--motion) }
 #demo:hover svg { transform:translateX(3px) }
