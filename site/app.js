@@ -89,14 +89,11 @@ async function copy(text, success, field) {
 
 const guide = $("guide");
 const guideKey = "threads-analysis:guide:v1";
-const guideSteps = [...guide.querySelectorAll(".guide-step")];
-const loginStep = 0;
+// Keep the original session step numbers so open tabs can resume after an update.
 const connectStep = 1;
 const profileStep = 2;
 const sendStep = 3;
 const answerStep = 4;
-const museSteps = [loginStep, connectStep, sendStep, answerStep];
-const profileSteps = [profileStep, sendStep, answerStep];
 let flow;
 let provider;
 let guideStep;
@@ -131,8 +128,8 @@ function restoreGuide() {
         || Date.now() - state.time > 3600000 || !Number.isInteger(state.step)
         || state.step < (state.provider === "Muse" ? 0 : profileStep) || state.step > answerStep) return;
     if (state.provider === "Muse") {
-      // Older sessions may still be on the removed account entry step.
-      if (state.step === profileStep || (state.step === sendStep && state.account)) state.step = connectStep;
+      // Merge the former login, connect and handle steps without reusing a Muse handle.
+      if (state.step <= profileStep || (state.step === sendStep && state.account)) state.step = connectStep;
     } else if (state.account) {
       const source = readProfile(state.account);
       $("profile").value = source.post || new URL(source.profile).pathname.slice(2);
@@ -144,26 +141,49 @@ function restoreGuide() {
   openGuide(state.provider, state.step);
 }
 
+function updatePreview() {
+  const muse = provider === "Muse";
+  let source = null;
+  if (!muse) {
+    try { source = readProfile($("profile").value); } catch { /* Validate on submit. */ }
+  }
+  $("request-tools").hidden = !muse && !source;
+  const text = muse || source ? makePrompt(source) : "";
+  $("prompt-text").value = text;
+  const firstSentence = text.match(/^.*?\.(?=\s|$)/)?.[0] || text;
+  $("prompt-excerpt").textContent = source
+    ? firstSentence.replace(source.profile, new URL(source.profile).pathname.slice(1))
+    : firstSentence;
+}
+
+function setAction(label, mode) {
+  $("action-label").textContent = label;
+  $("understood").dataset.mode = mode;
+  $("understood").classList.toggle("primary", mode !== "paste");
+}
+
 function resetPrompt() {
   $("profile").removeAttribute("aria-invalid");
   $("guide-manual").hidden = true;
   status("profile-status","");
   status("guide-status","");
-  $("understood").textContent = guideSteps[guideStep].dataset.action;
+  setAction("분석 요청문 복사하기","copy");
 }
 
 function openGuide(name, step) {
   provider = name;
-  flow = name === "Muse" ? museSteps : profileSteps;
+  flow = [name === "Muse" ? connectStep : profileStep, sendStep, answerStep];
   if (name) {
     $("setup").dataset.theme = name;
     scene.choose(name);
     $("ai-link").href = aiLinks[name];
-    $("ai-link").textContent = name + " 열기 ↗";
-    $("send-title").textContent = name + "에 붙여넣어요";
+    $("ai-label").textContent = name + " 열기";
+    $("chat-name").textContent = name;
+    $("request-title").textContent = name === "Muse" ? "Muse에 보낼 요청문" : "어느 계정을 분석할까요?";
     const icon = document.querySelector('[data-provider="' + name + '"] svg').cloneNode(true);
     icon.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
     $("destination").replaceChildren(icon);
+    guide.querySelector(".guide-art").classList.toggle("profile-only", name !== "Muse");
   }
   guide.showModal();
   showStep(step ?? flow[0]);
@@ -174,51 +194,58 @@ function showStep(index, copied = false) {
   guideStep = index;
   const position = flow.indexOf(index);
   const input = index === answerStep;
-  guideSteps.forEach((step,i) => { step.hidden = i !== index; });
+  const send = index === sendStep;
+  const section = $(input ? "answer-step" : send ? "send-step" : "prepare-step");
+  guide.querySelectorAll(".guide-step").forEach(step => { step.hidden = step !== section; });
   guide.querySelectorAll("details").forEach(item => { item.open = false; });
-  $("guide-title").textContent = input ? "Threads 분석" : provider + " 시작하기";
+  $("guide-title").textContent = provider ? provider + " 분석" : "Threads 분석";
   $("guide-prev").hidden = !provider || position === 0;
-  $("guide-progress").hidden = input;
-  $("guide-count").textContent = input ? "" : (position + 1) + " / " + (flow.length - 1);
-  if (!input) {
-    $("guide-progress").max = flow.length - 1;
-    $("guide-progress").value = position + 1;
-  }
-  $("skip").hidden = index !== loginStep;
-  $("skip").disabled = false;
-  $("recopy").hidden = index !== sendStep;
-  $("copied").hidden = !copied;
+  $("guide-progress").hidden = !provider;
+  $("guide-count").textContent = provider ? (position + 1) + " / " + flow.length : "";
+  $("guide-progress").max = flow.length;
+  $("guide-progress").value = position + 1;
+  $("connect-help").hidden = provider !== "Muse";
+  $("profile-entry").hidden = provider === "Muse";
+  $("ai-link").hidden = !send;
+  $("recopy").hidden = !send;
+  $("request-tools").classList.toggle("sending",send);
+  $("source-help").hidden = !send;
+  $("source-manual").hidden = true;
+  $("replace-note").hidden = !saved;
   $("understood").disabled = false;
   $("profile").readOnly = false;
   resetPrompt();
+  status("source-status","");
   status("recopy-status","");
-  if (index === sendStep) {
-    const source = provider === "Muse" ? null : readProfile($("profile").value);
-    $("prompt-text").value = makePrompt(source);
-    const label = source ? new URL(source.profile).pathname.slice(1) : "내 Threads";
-    $("prompt-preview").querySelector("summary").textContent = label + " 요청문 확인하기";
+  if (input) {
+    $("request-tools").hidden = true;
+    setAction("내 리포트 보기","report");
+  } else {
+    updatePreview();
+    if (send) {
+      $("send-title").textContent = copied ? "요청문 복사 완료" : provider + "에 요청문 보내기";
+      $("send-title").classList.toggle("copied",copied);
+      setAction("AI 답변 붙여넣기","paste");
+    }
   }
   guide.querySelector(".guide-body").scrollTop = 0;
-  guideSteps[index].querySelector("h3").focus({preventScroll:true});
+  section.querySelector("h3").focus({preventScroll:true});
   rememberGuide();
 }
 
 for (const button of document.querySelectorAll("[data-provider]")) {
-  const name = button.dataset.provider;
-  button.onclick = () => openGuide(name);
+  button.onclick = () => openGuide(button.dataset.provider);
 }
 $("paste").onclick = () => openGuide(null,answerStep);
 $("dismiss").onclick = () => guide.close();
 guide.addEventListener("close", () => {
   revision++;
   rememberGuide();
-  $("source-manual").hidden = true;
-  status("source-status","");
 });
-$("skip").onclick = () => copyRequest(null);
 $("guide-prev").onclick = () => showStep(flow[flow.indexOf(guideStep) - 1]);
 $("profile").oninput = () => {
   resetPrompt();
+  updatePreview();
   rememberGuide();
 };
 $("profile").onkeydown = event => {
@@ -227,15 +254,14 @@ $("profile").onkeydown = event => {
 async function copyRequest(source) {
   const current = revision;
   $("understood").disabled = true;
-  $("skip").disabled = true;
   $("profile").readOnly = true;
   const message = await copy(makePrompt(source),"",$("guide-manual"));
   if (!guide.open || revision !== current) return;
   if (message) {
     $("understood").disabled = false;
-    $("skip").hidden = true;
     $("profile").readOnly = false;
-    $("understood").textContent = "직접 복사했어요";
+    $("request-tools").hidden = true;
+    setAction("직접 복사했어요","manual");
     status("guide-status",message);
     $("guide-manual").scrollIntoView({block:"nearest"});
     return;
@@ -246,28 +272,30 @@ async function copyRequest(source) {
 
 $("understood").onclick = () => {
   if (guideStep === answerStep) return renderAnswer();
+  if (guideStep === sendStep) return showStep(answerStep);
   if (!$("guide-manual").hidden) return showStep(sendStep);
   if (guideStep === connectStep) return copyRequest(null);
-  if (guideStep === profileStep) {
-    const source = requireProfile();
-    if (source) return copyRequest(source);
-    return;
-  }
-  showStep(flow[flow.indexOf(guideStep) + 1]);
+  const source = requireProfile();
+  if (source) return copyRequest(source);
 };
 $("recopy").onclick = async () => {
   const current = revision;
   const preview = $("prompt-preview");
+  status("recopy-status","");
   const field = $("prompt-text");
   try {
     await navigator.clipboard.writeText(field.value);
-    if (revision === current) status("recopy-status","요청문을 복사했어요.");
+    if (revision === current) {
+      status("recopy-status","✓ 요청문을 다시 복사했어요.");
+      $("recopy-status").scrollIntoView({block:"nearest"});
+    }
   } catch {
     if (revision !== current) return;
     preview.open = true;
     field.focus();
     field.select();
     status("recopy-status","선택된 요청문을 복사해 주세요.");
+    $("recopy-status").scrollIntoView({block:"nearest"});
   }
 };
 $("copy-source-guide").onclick=async () => {
@@ -609,7 +637,7 @@ function renderAnswer() {
     status("answer-status",error.message,true);
     const text = $("answer").value.trim();
     const incomplete = isBrief(text) && !/^끝\s*$/m.test(text);
-    $("repair").textContent = incomplete ? "이어서 받을 요청 복사" : "AI에 보낼 수정 요청 복사";
+    $("repair-label").textContent = incomplete ? "이어서 받을 요청 복사" : "AI에 보낼 수정 요청 복사";
     if (incomplete) {
       status("answer-status","답변이 잘린 것 같아요. 아래 요청을 같은 채팅에 보내고 ‘계속’부터 여기에 붙여넣으세요.",true);
       repairText = "직전 답변이 잘렸어요. 첫 줄에는 계속 두 글자만 쓰고, 다음 줄부터 직전 답변의 마지막 줄을 처음부터 다시 써서 남은 줄만 끝까지 이어 주세요. 같은 일반 텍스트 형식으로 코드 블록과 해설 없이 마지막 줄은 끝으로 써요.";
@@ -647,7 +675,8 @@ $("file").onchange = async event => {
     const text = await file.text();
     if (!guide.open || revision !== current) return;
     $("answer").value = text;
-    renderAnswer();
+    $("answer").dispatchEvent(new Event("input"));
+    status("answer-status",file.name + " 파일을 불러왔어요.");
   } catch (error) {
     if (guide.open && revision === current) status("answer-status",error.message,true);
   }

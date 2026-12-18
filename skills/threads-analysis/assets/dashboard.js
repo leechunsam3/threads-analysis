@@ -195,7 +195,7 @@ function renderChecklist() {
   const paired = reviewItems.items.some(item => !("tally" in item) && item.keep?.status && item.gap?.status);
   if (counted || paired) {
     const guide = make("details","check-guide");
-    guide.append(make("summary","","도장 기준"));
+    guide.append(make("summary","","평가 기준"));
     if (counted) {
       guide.append(make("p","","원칙에 맞는 글이 한 편이라도 있으면 평가해요. 1~2편은 참고용이고, 해당 글이 없거나 집계가 잘못된 경우에만 보류해요."),
         make("p","","충족은 1점, 일부 충족은 0.5점이에요. 전체 가능 점수의 60% 이상이고 전달이 어려운 글이 25% 이하면 우수예요. 전달이 어려운 글이 40% 이상이면 미흡, 나머지는 보통이에요."));
@@ -681,7 +681,7 @@ function start(){
  document.title="Threads 분석 · "+account.handle+(account.demo?" · 가상 계정":"");
  $("#period").append(account.period);
  $("#overview").dataset.account=account.handle;
- $("#access").textContent=account.demo?"가상 계정":account.privateReport?"비공개":"공개 자료";
+ $("#access").textContent=account.demo?"가상 계정":account.privateReport?"비공개":"원글 "+posts.length+"편";
  if(account.privateReport&&!account.demo)$("#access").prepend(icon("lock"));
  const owner=link(account.handle,account.profile);
  owner.prepend(make("span","avatar",account.handle.replace(/^@/,"").slice(0,1)));

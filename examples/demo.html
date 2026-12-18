@@ -468,7 +468,7 @@ footer summary{font-size:15px}
    <div class="cover-copy">
     <h2 id="brand-title"></h2>
     <p id="takeaway"></p>
-    <div class="cover-acts"><button type="button" aria-expanded="false" aria-controls="report-brand" id="brand-toggle">브랜딩 분석</button></div>
+    <div class="cover-acts"><button type="button" aria-expanded="false" aria-controls="report-brand" id="brand-toggle">첫인상의 근거</button></div>
    </div>
   </div>
   <div id="report-brand" hidden>
@@ -515,7 +515,7 @@ footer summary{font-size:15px}
   <div id="growth-decisions"></div>
   <div id="brand-direction" hidden></div>
   <div id="review-next" hidden>
-   <div class="section-head"><h3>다음 글에 적용하기</h3><button id="copy-experiment" data-glyph="copy" type="button" class="control">계획 복사</button></div>
+   <div class="section-head"><h3>다음 글에 적용하기</h3><button id="copy-experiment" data-glyph="copy" type="button" class="control">실험 계획 복사</button></div>
    <p id="experiment-question"></p>
    <dl id="experiment-notes" class="review-notes"></dl>
    <span id="copy-result" role="status"></span><textarea id="experiment-copy-text" rows="7" aria-label="복사할 실험 계획" readonly hidden></textarea>
@@ -1261,7 +1261,7 @@ function renderChecklist() {
   const paired = reviewItems.items.some(item => !("tally" in item) && item.keep?.status && item.gap?.status);
   if (counted || paired) {
     const guide = make("details","check-guide");
-    guide.append(make("summary","","도장 기준"));
+    guide.append(make("summary","","평가 기준"));
     if (counted) {
       guide.append(make("p","","원칙에 맞는 글이 한 편이라도 있으면 평가해요. 1~2편은 참고용이고, 해당 글이 없거나 집계가 잘못된 경우에만 보류해요."),
         make("p","","충족은 1점, 일부 충족은 0.5점이에요. 전체 가능 점수의 60% 이상이고 전달이 어려운 글이 25% 이하면 우수예요. 전달이 어려운 글이 40% 이상이면 미흡, 나머지는 보통이에요."));
@@ -1747,7 +1747,7 @@ function start(){
  document.title="Threads 분석 · "+account.handle+(account.demo?" · 가상 계정":"");
  $("#period").append(account.period);
  $("#overview").dataset.account=account.handle;
- $("#access").textContent=account.demo?"가상 계정":account.privateReport?"비공개":"공개 자료";
+ $("#access").textContent=account.demo?"가상 계정":account.privateReport?"비공개":"원글 "+posts.length+"편";
  if(account.privateReport&&!account.demo)$("#access").prepend(icon("lock"));
  const owner=link(account.handle,account.profile);
  owner.prepend(make("span","avatar",account.handle.replace(/^@/,"").slice(0,1)));
