@@ -5,7 +5,7 @@ const marker = /(<script id="dataset" type="application\/json">)([\s\S]*?)(<\/sc
 const reportSource = JSON.parse(template.match(marker)[2]);
 const threadHosts = new Set(["threads.com","www.threads.com","threads.net","www.threads.net"]);
 const allowedMetrics = new Set(["views","likes","replies","reposts","quotes","shares","follows","visits"]);
-const aiLinks = {ChatGPT:"https://chatgpt.com/",Claude:"https://claude.ai/new",Muse:$("ai-link").href};
+const aiLinks = {ChatGPT:"https://chatgpt.com/",Claude:"https://claude.ai/new",Muse:"https://muse.ai/"};
 const scene = mountIntro();
 const storageKey = "threads-analysis:report:v1";
 let reportUrl = "";
@@ -28,8 +28,8 @@ function threadURL(value, handle, post = false) {
   return "https://www.threads.com" + path;
 }
 
-function readProfile() {
-  const text = $("profile").value.trim();
+function readProfile(value) {
+  const text = value.trim();
   if (/^@?[a-z\d._]+$/i.test(text)) {
     return {profile:threadURL("https://www.threads.com/@" + text.replace(/^@/,""))};
   }
@@ -44,7 +44,7 @@ function readProfile() {
 function requireProfile() {
   const field = $("profile");
   try {
-    const source = readProfile();
+    const source = readProfile(field.value);
     field.removeAttribute("aria-invalid");
     status("profile-status","");
     return source;
@@ -70,7 +70,7 @@ function status(id, value, error = false) {
   $(id).classList.toggle("is-error",error);
 }
 
-async function copy(text, success, field = $("manual")) {
+async function copy(text, success, field) {
   try {
     await navigator.clipboard.writeText(text);
     field.hidden = true;
@@ -84,78 +84,170 @@ async function copy(text, success, field = $("manual")) {
   }
 }
 
+const guide = $("guide");
+const guideKey = "threads-analysis:guide:v1";
+const guideSteps = [...guide.querySelectorAll(".guide-step")];
+const profileStep = 2;
+const sendStep = 3;
+const answerStep = 4;
+let provider;
+let guideStep;
+let revision = 0;
+
+function rememberGuide() {
+  try {
+    if (!guide.open || !provider) {
+      sessionStorage.removeItem(guideKey);
+      return;
+    }
+    const state = {provider, step:guideStep, time:Date.now()};
+    if (guideStep >= profileStep && $("profile").value.trim()) {
+      try {
+        const source = readProfile($("profile").value);
+        state.account = source.post || source.profile;
+      } catch {
+        // Keep the current step, but discard incomplete links.
+      }
+    }
+    sessionStorage.setItem(guideKey, JSON.stringify(state));
+  } catch {
+    // No resume when tab storage is restricted.
+  }
+}
+
+function restoreGuide() {
+  let state;
+  try {
+    state = JSON.parse(sessionStorage.getItem(guideKey));
+    if (!state || typeof state.provider !== "string" || !Object.hasOwn(aiLinks,state.provider) || !Number.isFinite(state.time)
+        || Date.now() - state.time > 3600000 || !Number.isInteger(state.step)
+        || state.step < (state.provider === "Muse" ? 0 : profileStep) || state.step > answerStep) return;
+    if (state.account) {
+      const source = readProfile(state.account);
+      $("profile").value = source.post || new URL(source.profile).pathname.slice(2);
+    } else if (state.step > profileStep) return;
+  } catch {
+    return;
+  }
+  if (saved) refreshSavedReport(true);
+  openGuide(state.provider, state.step);
+}
+
 function resetPrompt() {
   $("profile").removeAttribute("aria-invalid");
-  $("copy").parentElement.classList.remove("copied");
-  $("copy").querySelector("span").textContent="프롬프트 복사";
-  $("manual").hidden=true;
-  $("guide-manual").hidden=true;
-  status("guide-status","");
-  if (guide.open) $("understood").textContent = nextLabels[guideStep];
-  status("profile-status","");
-  status("copy-status","");
-}
-$("profile").addEventListener("input",resetPrompt);
-$("profile").onkeydown = event => {
-  if (event.key==="Enter" && !event.isComposing) $("profile").blur();
-};
-const guide = $("guide");
-const guideSteps = [...guide.querySelectorAll(".guide-step")];
-const nextLabels = ["다음", "다음", "요청문 복사", "답변 입력하러 가기"];
-let guideStep = 0;
-function showStep(index) {
-  guideStep = index;
-  guideSteps.forEach((step, i) => { step.hidden = i !== index; });
-  $("guide-progress").value = index + 1;
-  $("guide-count").textContent = (index + 1) + " / " + guideSteps.length;
-  $("guide-prev").hidden = index === 0;
-  $("understood").textContent = nextLabels[index];
-  // Keep the profile, validation and autofill state in a single field.
-  const slot = index === 2 ? $("guide-profile") : $("profile-slot");
-  slot.append($("profile-entry"));
   $("guide-manual").hidden = true;
+  status("profile-status","");
   status("guide-status","");
-  const body = guide.querySelector(".guide-body");
-  body.scrollTop = 0;
-  guideSteps[index].querySelector("h3").focus({preventScroll:true});
+  $("understood").textContent = guideSteps[guideStep].dataset.action;
 }
-$("help").onclick = () => {
+
+function openGuide(name, step) {
+  provider = name;
+  if (name) {
+    $("setup").dataset.theme = name;
+    scene.choose(name);
+    $("ai-link").href = aiLinks[name];
+    $("ai-link").textContent = name + " 열기 ↗";
+    $("send-title").textContent = name + "에 붙여넣어요";
+    const icon = document.querySelector('[data-provider="' + name + '"] svg').cloneNode(true);
+    icon.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+    $("destination").replaceChildren(icon);
+  }
   guide.showModal();
-  showStep(0);
-};
+  showStep(step);
+}
+
+function showStep(index, copied = false) {
+  revision++;
+  guideStep = index;
+  const first = provider === "Muse" ? 0 : profileStep;
+  const input = index === answerStep;
+  guideSteps.forEach((step,i) => { step.hidden = i !== index; });
+  guide.querySelectorAll("details").forEach(item => { item.open = false; });
+  $("guide-title").textContent = input ? "Threads 분석" : provider + " 시작하기";
+  $("guide-prev").hidden = !provider || index === first;
+  $("guide-progress").hidden = input;
+  $("guide-count").textContent = input ? "" : (index - first + 1) + " / " + (answerStep - first);
+  if (!input) {
+    $("guide-progress").max = answerStep - first;
+    $("guide-progress").value = index - first + 1;
+  }
+  $("skip").hidden = index !== 0;
+  $("restart").hidden = index !== profileStep || provider !== "Muse";
+  $("recopy").hidden = index !== sendStep;
+  $("copied").hidden = !copied;
+  $("understood").disabled = false;
+  $("profile").readOnly = false;
+  resetPrompt();
+  status("recopy-status","");
+  if (index === sendStep) {
+    const source = readProfile($("profile").value);
+    $("prompt-text").value = makePrompt(source);
+    $("prompt-preview").querySelector("summary").textContent = new URL(source.profile).pathname.slice(1) + " 요청문 확인하기";
+  }
+  guide.querySelector(".guide-body").scrollTop = 0;
+  guideSteps[index].querySelector("h3").focus({preventScroll:true});
+  rememberGuide();
+}
+
+for (const button of document.querySelectorAll("[data-provider]")) {
+  const name = button.dataset.provider;
+  button.onclick = () => openGuide(name, name === "Muse" ? 0 : profileStep);
+}
+$("paste").onclick = () => openGuide(null,answerStep);
 $("dismiss").onclick = () => guide.close();
 guide.addEventListener("close", () => {
-  $("profile-slot").append($("profile-entry"));
-  guide.querySelectorAll("details").forEach(item => { item.open = false; });
+  revision++;
+  rememberGuide();
   $("source-manual").hidden = true;
   status("source-status","");
 });
+$("skip").onclick = () => showStep(profileStep);
+$("restart").onclick = () => showStep(0);
 $("guide-prev").onclick = () => showStep(guideStep - 1);
+$("profile").oninput = () => {
+  resetPrompt();
+  rememberGuide();
+};
+$("profile").onkeydown = event => {
+  if (event.key === "Enter" && !event.isComposing) $("understood").click();
+};
 $("understood").onclick = async () => {
-  if (guideStep === 3) {
-    guide.close();
-    $("answer").focus();
-    return;
-  }
-  if (guideStep === 2) {
+  if (guideStep === answerStep) return renderAnswer();
+  if (guideStep === profileStep && $("guide-manual").hidden) {
     const source = requireProfile();
     if (!source) return;
-    if ($("prepare-report").hidden) refreshSavedReport(true);
-    const muse = document.querySelector('[name=ai][value=Muse]');
-    if (!muse.checked) {
-      muse.checked = true;
-      muse.dispatchEvent(new Event("change"));
+    const current = revision;
+    $("understood").disabled = true;
+    $("profile").readOnly = true;
+    const message = await copy(makePrompt(source),"",$("guide-manual"));
+    if (!guide.open || revision !== current) return;
+    if (message) {
+      $("understood").disabled = false;
+      $("profile").readOnly = false;
+      $("understood").textContent = "직접 복사했어요";
+      status("guide-status",message);
+      return;
     }
-    if ($("guide-manual").hidden) {
-      const copied = await copyPrompt(source, $("guide-manual"), "guide-status");
-      if (!guide.open || guideStep !== 2) return;
-      if (!copied) {
-        $("understood").textContent = "복사했어요";
-        return;
-      }
-    }
+    scene.flash();
+    return showStep(sendStep, true);
   }
   showStep(guideStep + 1);
+};
+$("recopy").onclick = async () => {
+  const current = revision;
+  const preview = $("prompt-preview");
+  const field = $("prompt-text");
+  try {
+    await navigator.clipboard.writeText(field.value);
+    if (revision === current) status("recopy-status","요청문을 복사했어요.");
+  } catch {
+    if (revision !== current) return;
+    preview.open = true;
+    field.focus();
+    field.select();
+    status("recopy-status","선택된 요청문을 복사해 주세요.");
+  }
 };
 $("copy-source-guide").onclick=async () => {
   const material = [
@@ -166,42 +258,18 @@ $("copy-source-guide").onclick=async () => {
   ].join("\n\n");
   status("source-status",await copy(material,"복사했어요. 같은 AI 채팅에 붙여넣어요.",$("source-manual")));
 };
-for (const provider of document.querySelectorAll("[name=ai]")) {
-  provider.addEventListener("change", () => {
-    resetPrompt();
-    $("setup").dataset.theme = provider.value;
-    scene.choose(provider.value);
-    $("ai-link").href = aiLinks[provider.value];
-    $("ai-link").textContent = provider.value + " 열기 ↗";
-  });
-}
-
-async function copyPrompt(source, field, feedbackId) {
+function makePrompt(source) {
   const postHint = source.post ? "\n- 이 원글부터 확인하고 기간 안에 쓴 글이면 포함해요. " + source.post : "";
-  const access = $("setup").dataset.theme === "Muse"
+  const access = provider === "Muse"
     ? "Muse에 연결된 Threads 프로필이 요청한 계정과 일치하면 그 계정의 원글을 먼저 읽어요. 연결된 프로필이 다르면 요청한 공개 프로필만 확인해요."
     : "사용할 수 있는 브라우저나 웹 검색으로 요청한 계정의 공개 프로필과 원글을 확인해요.";
   const period = analysisPeriod();
-  const text = prompt.replaceAll("{{PROFILE}}",source.profile)
+  return prompt.replaceAll("{{PROFILE}}",source.profile)
     .replaceAll("{{HANDLE}}",new URL(source.profile).pathname.slice(1))
     .replaceAll("{{TODAY}}",period.slice(-10))
     .replaceAll("{{PERIOD}}",period)
     .replace("{{ACCESS}}",access + postHint);
-  const feedback = await copy(text,"",field);
-  status(feedbackId,feedback);
-  if (feedback) return false;
-  $("copy").parentElement.classList.add("copied");
-  $("copy").querySelector("span").textContent="복사 완료";
-  scene.flash();
-  return true;
 }
-$("copy").onclick = () => {
-  const source = requireProfile();
-  if (source) return copyPrompt(source, $("manual"), "copy-status");
-};
-$("ai-link").addEventListener("click",event => {
-  if (!requireProfile()) event.preventDefault();
-});
 
 function parse(text) {
   const trimmed = text.trim();
@@ -482,9 +550,8 @@ $("new-report").onclick = () => {
   $("profile").value = "";
   $("answer").value = "";
   $("answer").dispatchEvent(new Event("input"));
-  resetPrompt();
   refreshSavedReport(true);
-  $("profile").focus();
+  $("start-muse").focus();
 };
 function closeReport() {
   $("result").hidden = true;
@@ -506,12 +573,8 @@ function renderAnswer() {
   status("answer-status","");
   try {
     const data = normalize(parse($("answer").value));
-    if (!$("profile").value.trim()) {
-      $("profile").value = data.account.handle;
-      resetPrompt();
-    }
-    if (!requireProfile()) return;
     saveReport(data);
+    guide.close();
     $("answer").value = "";
     refreshSavedReport();
     show(data,$("resume"),{temporary:!savedToBrowser});
@@ -521,8 +584,8 @@ function renderAnswer() {
     $("repair").hidden = !$("answer").value.trim();
   }
 }
-$("render").onclick = renderAnswer;
 $("answer").oninput = () => {
+  revision++;
   status("answer-status","");
   $("repair").hidden = true;
   $("repair-manual").hidden = true;
@@ -533,12 +596,16 @@ $("repair").onclick = async () => {
 $("file").onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
+  const current = ++revision;
   event.target.value = "";
   try {
     if (file.size > 4000000) throw new Error("파일이 너무 커요. 최근 15일에서 원글을 최대 30편으로 줄여 주세요.");
-    $("answer").value = await file.text();
+    const text = await file.text();
+    if (!guide.open || revision !== current) return;
+    $("answer").value = text;
     renderAnswer();
   } catch (error) {
-    status("answer-status",error.message,true);
+    if (guide.open && revision === current) status("answer-status",error.message,true);
   }
 };
+restoreGuide();

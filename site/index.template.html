@@ -32,64 +32,22 @@
      <button id="new-report" type="button" class="text-link">새로 분석</button>
      <button id="resume" type="button" class="primary">내 리포트 열기</button>
     </section>
-    <div class="provider-heading">
-     <span id="provider-title">AI 선택</span>
-     <button type="button" id="help" aria-haspopup="dialog" aria-controls="guide">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.65 2.65 0 1 1 4.1 2.3C12.6 12 12 12.4 12 13.4m0 3h.01"/></svg>Muse 연결 방법
-     </button>
-    </div>
     <div id="prepare-report">
-    <section aria-label="프롬프트 보내기">
-     <fieldset aria-labelledby="provider-title">
-      <label class="provider"><input type="radio" name="ai" value="Muse" checked><span>
-       <svg class="muse" viewBox="0 0 32 32" aria-hidden="true"><path id="muse-mark" d="M3 22C6 13 10 6 12 6c3 0-2 12-2 17C14 14 18 8 20 8c3 0-2 12-2 15 4-8 8-13 10-12 2 1-5 13 0 14"/></svg>Muse</span></label>
-      <label class="provider"><input type="radio" name="ai" value="ChatGPT"><span>
-       <svg class="gpt" viewBox="0 0 32 32" aria-hidden="true">
+     <button class="primary" id="start-muse" type="button" data-provider="Muse" aria-haspopup="dialog" aria-controls="guide">
+      <svg class="muse" viewBox="0 0 32 32" aria-hidden="true"><path id="muse-mark" d="M3 22C6 13 10 6 12 6c3 0-2 12-2 17C14 14 18 8 20 8c3 0-2 12-2 15 4-8 8-13 10-12 2 1-5 13 0 14"/></svg>Muse로 시작하기
+     </button>
+     <div class="alternatives">
+      <button type="button" data-provider="ChatGPT" aria-haspopup="dialog" aria-controls="guide"><svg class="gpt" viewBox="0 0 32 32" aria-hidden="true">
         <path id="knot" d="M11 18.8V8.7a6.4 6.4 0 0 1 12.1-2.8l.4.8"/>
         <use href="#knot" transform="rotate(60 16 16)"/><use href="#knot" transform="rotate(120 16 16)"/>
         <use href="#knot" transform="rotate(180 16 16)"/><use href="#knot" transform="rotate(240 16 16)"/>
         <use href="#knot" transform="rotate(300 16 16)"/>
-       </svg>ChatGPT</span></label>
-      <label class="provider"><input type="radio" name="ai" value="Claude"><span>
-       <svg class="claude" viewBox="0 0 28 28" aria-hidden="true"><path d="m14 1 .1 13L21 3m4 4-11 7 13-1m-.8 6L14 14l8.8 10M17 27l-3-13-3.5 12.5M5 23l9-9-12 5m-1-6 13 1L3 7m5-4 6 11"/></svg>Claude</span></label>
-     </fieldset>
-     <div id="profile-slot">
-     <div id="profile-entry">
-     <label class="profile-field">
-      <span class="at" aria-hidden="true">@</span>
-      <span class="sr">Threads 계정 이름, 프로필 주소 또는 원글 링크</span>
-      <input id="profile" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 Threads 링크" aria-describedby="profile-status">
-     </label>
-     <p id="profile-status" class="feedback" role="status"></p>
+       </svg>ChatGPT</button>
+      <button type="button" data-provider="Claude" aria-haspopup="dialog" aria-controls="guide"><svg class="claude" viewBox="0 0 28 28" aria-hidden="true"><path d="m14 1 .1 13L21 3m4 4-11 7 13-1m-.8 6L14 14l8.8 10M17 27l-3-13-3.5 12.5M5 23l9-9-12 5m-1-6 13 1L3 7m5-4 6 11"/></svg>Claude</button>
      </div>
-     </div>
-     <div class="actions">
-      <button class="primary" id="copy" type="button">
-       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/></svg>
-       <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>
-       <span aria-live="polite">프롬프트 복사</span>
-      </button>
-      <a id="ai-link" href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 ↗</a>
-     </div>
-     <p class="feedback" id="copy-status" role="status"></p>
-     <textarea id="manual" rows="4" aria-label="복사할 프롬프트" readonly hidden></textarea>
-    </section>
-    <section class="receive" aria-labelledby="answer-title">
-     <label class="sr" id="answer-title" for="answer">AI 답변 붙여넣기</label>
-     <div class="answer-field">
-      <label class="file" for="file" title="파일 열기">
-       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 12.5l6-6a2.3 2.3 0 0 1 3.3 3.3l-8.1 8.1a4.2 4.2 0 0 1-6-6l8-8a6 6 0 0 1 8.5 8.5l-8.1 8.1"/></svg><span class="sr">파일 열기</span>
-      </label>
-      <input type="file" class="sr" id="file" accept=".json,.txt,text/plain,application/json">
-      <textarea id="answer" rows="2" placeholder="AI 답변 전체 붙여넣기" spellcheck="false" aria-describedby="answer-status"></textarea>
-      <button id="render" type="button" aria-label="내 리포트 보기" title="내 리포트 보기">
-       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-      </button>
-     </div>
-     <p class="feedback" id="answer-status" role="status"></p>
-     <button class="text-link" id="repair" type="button" hidden>AI에 보낼 수정 요청 복사</button>
-     <textarea id="repair-manual" rows="3" aria-label="복사할 수정 요청" readonly hidden></textarea>
-    </section>
+     <button id="paste" type="button" aria-haspopup="dialog" aria-controls="guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/></svg>AI 답변 붙여넣기
+     </button>
     </div>
     <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></svg>리포트는 이 브라우저에만 저장돼요</p>
     <footer>
@@ -108,54 +66,86 @@
  </div>
  <dialog id="guide" aria-labelledby="guide-title">
   <header>
-   <h2 id="guide-title">Muse 연결 방법</h2>
+   <button id="guide-prev" type="button" aria-label="이전 단계" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <h2 id="guide-title">Muse 시작하기</h2>
    <span id="guide-count" aria-live="polite"></span>
    <button id="dismiss" aria-label="닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </header>
   <progress id="guide-progress" aria-label="안내 진행 단계" value="1" max="4"></progress>
   <div class="guide-body">
-   <section class="guide-step">
+   <section class="guide-step" data-action="로그인했어요">
     <div class="guide-art" aria-hidden="true">
-     <svg class="muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
+     <svg class="tile muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
     </div>
     <h3 tabindex="-1">Muse에 로그인해요</h3>
-    <p>Threads에 쓰는 <strong>Meta 계정</strong>으로 로그인하고 여기로 돌아오세요. 이미 로그인했다면 다음을 눌러요.</p>
-    <a href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    <p>Threads에 쓰는 Meta 계정으로 Muse에 로그인한 뒤 여기로 돌아오세요.</p>
+    <a href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 ↗</a>
    </section>
-   <section class="guide-step" hidden>
+   <section class="guide-step" data-action="내 계정을 확인했어요" hidden>
     <div class="guide-art" aria-hidden="true">
-     <svg class="muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
-     <span class="guide-line"></span><img src="__PORTAL_ICON__" alt="">
+     <svg class="tile muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
+     <svg class="connector" viewBox="0 0 24 24"><path d="M9 15l6-6m-5-1 2-2a4.2 4.2 0 0 1 6 6l-2 2m-2 2-2 2a4.2 4.2 0 0 1-6-6l2-2"/></svg>
+     <span class="tile threads"><img src="__PORTAL_ICON__" alt=""></span>
     </div>
-    <h3 tabindex="-1">Threads 계정을 확인해요</h3>
-    <p>Muse와 Threads가 <strong>같은 계정 센터</strong>에 있으면 자동으로 연결돼요. 프로필 목록에서 내 Threads 아이디를 찾아보세요.</p>
-    <a href="https://accountscenter.threads.com/" target="_blank" rel="noopener noreferrer">계정 센터 열기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-    <details><summary>내 아이디가 안 보여요</summary>
-     <p>Threads 앱에서 프로필 메뉴를 열고 <strong>계정 센터</strong>를 찾아보세요. 거기에 표시된 계정으로 Muse에 다시 로그인해요.</p>
+    <h3 tabindex="-1">Threads 연결을 확인해요</h3>
+    <p>Muse와 Threads가 같은 계정 센터에 있으면 자동으로 연결돼요. 프로필 목록에서 내 Threads 계정을 확인하세요.</p>
+    <a href="https://accountscenter.threads.com/" target="_blank" rel="noopener noreferrer">계정 센터 열기 ↗</a>
+    <details><summary>내 계정이 안 보여요</summary>
+     <p>Threads 앱의 프로필 메뉴에서 계정 센터를 열어 보세요. 거기에 표시된 계정으로 Muse에 다시 로그인해요.</p>
     </details>
    </section>
-   <section class="guide-step" hidden>
-    <h3 tabindex="-1">분석할 계정을 입력해요</h3>
-    <p>내 Threads 아이디나 프로필 링크를 넣어 주세요. 최근 <strong>15일</strong> 동안 쓴 글을 분석할 요청문을 복사할게요.</p>
-    <div id="guide-profile"></div>
+   <section class="guide-step" data-action="분석 요청문 복사" hidden>
+    <div class="guide-art" aria-hidden="true"><span class="tile threads"><img src="__PORTAL_ICON__" alt=""></span></div>
+    <h3 tabindex="-1">어느 계정을 분석할까요?</h3>
+    <p>아이디나 링크를 입력하면 최근 15일간의 글을 분석할 요청문을 만들어요.</p>
+    <span class="field-title" id="profile-title">내 Threads 계정</span>
+    <label class="profile-field">
+     <span class="at" aria-hidden="true">@</span>
+     <input id="profile" aria-labelledby="profile-title" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 Threads 링크" aria-describedby="profile-status">
+    </label>
+    <p id="profile-status" class="feedback" role="status"></p>
     <p class="feedback" id="guide-status" role="status"></p>
     <textarea id="guide-manual" rows="3" aria-label="직접 복사할 분석 요청문" readonly hidden></textarea>
    </section>
-   <section class="guide-step" hidden>
-    <h3 tabindex="-1">Muse에 요청문을 보내요</h3>
-    <p>Muse 채팅창에 요청문을 <strong>붙여넣고 전송</strong>해요. 답변 전체를 복사해 여기로 돌아오세요. 답변을 입력란에 붙여넣고 화살표를 누르면 리포트가 열려요.</p>
-    <a href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-    <details><summary>Muse가 글을 못 읽어요</summary>
+   <section class="guide-step" data-action="답변 붙여넣기" hidden>
+    <div class="guide-art" aria-hidden="true">
+     <svg class="tile send" viewBox="0 0 24 24"><path d="M2 5.7 22 2.4 15.5 22 11 13 2 5.7ZM11 13 22 2.4"/></svg>
+     <svg class="connector" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+     <span class="tile" id="destination"></span>
+    </div>
+    <h3 tabindex="-1" id="send-title"></h3>
+    <p><span id="copied" hidden>요청문을 복사했어요. </span>새 채팅에 붙여넣고 전송한 뒤 답변 전체를 복사해서 돌아오세요.</p>
+    <a id="ai-link" target="_blank" rel="noopener noreferrer"></a>
+    <details id="prompt-preview"><summary>요청문 확인하기</summary>
+     <textarea id="prompt-text" rows="5" aria-label="분석 요청문" readonly></textarea>
+    </details>
+    <details><summary>AI가 글을 못 읽어요</summary>
      <p>Threads 앱에서 내 글의 <strong>공유 → 링크 복사</strong>를 눌러 같은 채팅에 보내세요. 본문과 날짜가 담긴 캡처도 함께 보낼 수 있어요.</p>
      <button class="text-link" id="copy-source-guide" type="button">글 자료 양식 복사</button>
      <p class="feedback" id="source-status" role="status"></p>
      <textarea id="source-manual" rows="3" aria-label="복사할 글 자료 양식" readonly hidden></textarea>
     </details>
+    <p class="feedback" id="recopy-status" role="status"></p>
+   </section>
+   <section class="guide-step" data-action="내 리포트 보기" hidden>
+    <h3 tabindex="-1">답변을 붙여넣어요</h3>
+    <p>AI가 보내준 답변 전체를 붙여넣거나 JSON, TXT 파일을 열어 주세요.</p>
+    <div class="answer-heading">
+     <label for="answer">분석 답변</label>
+     <label class="file" for="file">파일 열기</label>
+     <input type="file" class="sr" id="file" accept=".json,.txt,text/plain,application/json">
+    </div>
+    <textarea id="answer" rows="6" placeholder="AI 답변 전체 붙여넣기" spellcheck="false" aria-describedby="answer-status"></textarea>
+    <p class="feedback" id="answer-status" role="status"></p>
+    <button class="text-link" id="repair" type="button" hidden>AI에 보낼 수정 요청 복사</button>
+    <textarea id="repair-manual" rows="3" aria-label="복사할 수정 요청" readonly hidden></textarea>
    </section>
   </div>
   <div class="guide-actions">
-   <button id="guide-prev" type="button" hidden>이전</button>
-   <button id="understood" type="button" class="primary">다음</button>
+   <button id="understood" type="button" class="primary"></button>
+   <button id="skip" type="button" hidden>이미 연결했어요</button>
+   <button id="restart" type="button" hidden>연결 방법 다시 보기</button>
+   <button id="recopy" type="button" hidden>요청문 다시 복사</button>
   </div>
  </dialog>
  <section id="result" aria-label="분석 결과" hidden>

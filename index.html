@@ -24,18 +24,18 @@
 }
 * { box-sizing:border-box }
 [hidden] { display:none!important }
-body,p,h1,h2,fieldset { margin:0 }
+body,p,h1,h2 { margin:0 }
 body { word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.025em }
 button,a,label,input,textarea { -webkit-tap-highlight-color:transparent }
 input,button,textarea { min-width:0; color:inherit; font:inherit; letter-spacing:inherit; background:none; border:0; padding:0; margin:0 }
-a,button,.provider,.file { cursor:pointer; touch-action:manipulation }
+a,button,.file { cursor:pointer; touch-action:manipulation }
 a { text-decoration:none; color:inherit }
 button,a { transition:background-color .24s,transform .25s var(--motion),color .22s }
 button:active:not(#art),a:active { transform:scale(.965) }
-button:focus-visible,a:focus-visible,.provider:has(:focus-visible),.file:has(+input:focus-visible),textarea:focus-visible {
+button:focus-visible,a:focus-visible,.file:has(+input:focus-visible),textarea:focus-visible {
   outline:2px solid #b2c9ff; outline-offset:3px
 }
-.sr,.provider input { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.sr { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; flex:none }
 #setup {
   --glow:#8b60fe;
@@ -100,69 +100,23 @@ svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-linecap:ro
 .intro { text-align:center; padding-inline:12px; pointer-events:none; position:relative; margin-top:-11px }
 h1 { font-size:clamp(27px,9.6vw,42px); line-height:1.2; font-weight:900; letter-spacing:-.054em; text-wrap:balance }
 .intro p { margin:9px 0 0; color:#ccc8d6; font-size:clamp(13px,3.6vw,15px); line-height:1.45; letter-spacing:-.035em }
-.flow { padding:clamp(14px,2.6svh,28px) var(--gutter) calc(12px + var(--bottom)) }
-.provider-heading,#guide header { display:flex; justify-content:space-between; align-items:center; gap:8px }
-#provider-title { font-size:15px; font-weight:750 }
-#help { display:flex; align-items:center; gap:5px; font-size:14px; color:var(--tint); font-weight:650; min-height:44px }
-#help svg { width:16px; height:16px; stroke-width:2 }
-fieldset {
-  position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-  padding:4px; border-radius:999px; border:1px solid var(--hair); background:#1c1b24;
+.flow { padding:clamp(20px,4.6svh,48px) var(--gutter) calc(12px + var(--bottom)) }
+.primary,.alternatives button,#paste {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  min-height:var(--strip); border-radius:99px; font-weight:740;
 }
-fieldset::before {
-  content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px)/3);
-  border-radius:60px; background:#fffaf5; box-shadow:0 1px 8px #07040e40;
-  transform:translateX(var(--offset,0%)); transition:transform .36s var(--motion);
-}
-[data-theme=Claude] fieldset { --offset:200% }
-[data-theme=ChatGPT] fieldset { --offset:100% }
-.provider { position:relative; border-radius:30px; color:#d5d1df; font-size:14px; font-weight:710 }
-.provider span { display:flex; align-items:center; justify-content:center; height:calc(var(--strip) - 8px); min-height:40px; gap:6px; transition:color .2s }
-.provider input:checked + span { color:#17151d }
-.provider svg { width:18px; height:18px }
-.provider .gpt { stroke-width:2.3 }
-.provider .claude { color:#ed865d; stroke-width:3.2 }
-.muse { color:#5386ff; stroke-width:3.6 }
-.provider input:checked + span .muse { color:#1755ea }
-.profile-field,.answer-field {
-  display:flex; align-items:center; gap:9px; background:#191820; border-radius:15px;
-  border:1px solid var(--hair); transition:border-color .2s,background-color .2s;
-}
-.profile-field { min-height:var(--strip); padding:0 16px; margin-top:var(--space); cursor:text }
-.at { font:bold 18px system-ui; color:#c6c2cf }
-.profile-field:has(input:not(:placeholder-shown)) .at { display:none }
-#profile { flex:1; height:44px; outline:none; font-size:16px }
-input::placeholder,textarea::placeholder { color:#a39eaf; opacity:1; font-size:14px; letter-spacing:-.025em }
-.profile-field:has(input[aria-invalid=true]) { border-color:#ffadac }
-.profile-field:focus-within,.answer-field:focus-within { border-color:var(--tint); background:#201e28 }
-.actions { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; margin-top:var(--space) }
-.primary,#ai-link {
-  display:flex; align-items:center; justify-content:center;
-  min-height:calc(var(--strip) + 5px); gap:7px; padding:0 8px;
-  font-size:15px; border-radius:15px; letter-spacing:-.03em; font-weight:780;
-}
-.primary { background:var(--primary,#ffe2cc); color:#1b1219 }
-#copy { position:relative; overflow:hidden }
-#copy svg { stroke-width:2 }
-#copy .tick,.actions.copied #copy svg:first-child { display:none }
-.actions.copied #copy .tick { display:block }
-#ai-link { color:#f4efed; background:#292731; border:1px solid #ffffff10; font-size:14px }
-.actions.copied #copy { background:#292731; color:#f4efed }
-.actions.copied #ai-link { background:var(--primary); color:#19131f }
-.actions.copied #copy svg { color:var(--tint) }
-#copy-status { min-height:0 }
-#manual,#repair-manual,#source-manual,#guide-manual { width:100%; resize:vertical; padding:10px; border:1px solid var(--hair); border-radius:12px; margin-top:10px }
-.receive { margin-top:calc(var(--space) * 1.6) }
-.answer-field { padding:6px 6px 6px 3px; gap:0; min-height:58px }
-.file { display:grid; place-items:center; width:44px; height:44px; color:var(--soft); flex:none; border-radius:10px }
-#answer { flex:1; font-size:16px; line-height:24px; height:26px; outline:none; resize:none; transition:height .23s var(--motion) }
-#answer:not(:placeholder-shown) { height:72px }
-#render { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; color:#f4effe; background:#383642 }
-#render svg { width:22px; height:22px; stroke-width:2.1 }
-#answer:not(:placeholder-shown) + #render { background:var(--primary); color:var(--ink) }
+.primary { background:#fff8f1; color:var(--ink); font-size:17px; font-weight:820; width:100%; min-height:56px }
+#start-muse svg { width:26px; height:26px }
+.muse { color:#244fee; stroke-width:3.6 }
+.gpt { stroke-width:2.3 }
+.claude { stroke-width:3.2; color:#ed865d }
+.alternatives { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:var(--space) 0 }
+.alternatives button { font-size:15px; background:#ffffff08; border:1px solid var(--hair) }
+#paste { margin:auto; min-height:44px; font-size:15px; color:var(--primary) }
+#paste svg { width:17px; height:17px }
 .privacy {
   display:flex; align-items:center; justify-content:center; gap:4px;
-  margin:var(--space) 0; font-size:12px; color:#a9a4b6;
+  margin:4px 0 var(--space); font-size:12px; color:#a9a4b6;
 }
 .privacy svg { width:14px; height:14px }
 footer { display:flex; justify-content:center; border-top:1px solid var(--hair); padding-top:8px }
@@ -178,54 +132,97 @@ footer { display:flex; justify-content:center; border-top:1px solid var(--hair);
 #repair { text-decoration:underline; text-underline-offset:4px }
 body:has(#guide[open]) { overflow:hidden }
 #guide {
-  --primary:#ffe3cc; --strip:50px; --space:20px;
-  color:var(--paper); background:#1c1a24; width:min(412px,calc(100% - 28px));
+  --pad:clamp(18px,6vw,26px);
+  --spectrum:linear-gradient(90deg,#ae8bff,#ff77a7,#ffca92);
+  background:#121117; color:var(--paper); width:min(428px,calc(100% - 28px));
   max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px);
-  padding:0; border:1px solid var(--hair); border-radius:22px; margin:auto;
-  overscroll-behavior:contain;
+  padding:0; margin:auto; border:1px solid var(--hair); border-radius:28px;
+  box-shadow:0 30px 100px #0009; overflow:hidden;
 }
-#guide[open] { display:flex; flex-direction:column }
-#guide::backdrop { background:#080713bb; backdrop-filter:blur(12px) }
-#guide header { padding:10px 10px 8px 22px }
-#guide-title { font-size:16px; margin:0 }
-#guide-count { font-size:14px; font-variant-numeric:tabular-nums; color:#ccc8d6; margin-left:auto }
-#dismiss { display:grid; place-items:center; width:44px; height:44px }
+#guide[open] { display:flex; flex-direction:column; animation:rise .28s var(--motion) }
+#guide::backdrop { background:#080713cc; backdrop-filter:blur(12px) }
+#guide header { flex:none; display:flex; align-items:center; padding:9px 10px; gap:4px }
+#guide-title { margin:0; font-size:16px; white-space:nowrap }
+#guide-prev[hidden] + #guide-title { margin-left:calc(var(--pad) - 10px) }
+#guide-count { margin-left:auto; font-size:13px; font-weight:700; color:var(--soft); font-variant-numeric:tabular-nums }
+#guide header button { display:grid; place-items:center; width:44px; height:44px; border-radius:50% }
 #guide-progress {
-  appearance:none; display:block; flex:none; width:calc(100% - 44px); height:4px;
-  border:0; background:#423e50; margin:0 auto; border-radius:4px; overflow:hidden;
+  appearance:none; flex:none; width:calc(100% - 2 * var(--pad)); height:3px;
+  margin:0 auto; border:0; border-radius:4px; overflow:hidden; background:#ffffff1c;
 }
-#guide-progress::-webkit-progress-bar { background:#423e50 }
-#guide-progress::-webkit-progress-value { background:var(--tint); border-radius:4px; transition:width .24s var(--motion) }
-#guide-progress::-moz-progress-bar { background:var(--tint) }
-.guide-body { min-height:0; overflow-y:auto; padding:24px 22px 6px; overscroll-behavior:contain }
-.guide-step { min-height:300px }
-@media(max-width:365px) { .guide-step { min-height:326px } }
-.guide-step h3 { font-size:clamp(20px,5.6vw,24px); line-height:1.3; margin:0 0 12px; letter-spacing:-.035em; outline:0 }
-.guide-step p:not(.feedback) { color:#dedbe9; line-height:1.65; font-size:16px }
-.guide-step strong { color:white }
-.guide-step a,.guide-step summary,#copy-source-guide {
-  font-size:15px; font-weight:700; min-height:44px; color:#ffcbad; cursor:pointer;
+#guide-progress::-webkit-progress-bar { background:transparent }
+#guide-progress::-webkit-progress-value { background:var(--spectrum); transition:width .3s var(--motion) }
+#guide-progress::-moz-progress-bar { background:var(--spectrum) }
+.guide-body { min-height:0; overflow-y:auto; padding:0 var(--pad) 6px; overscroll-behavior:contain }
+.guide-step { animation:rise .3s var(--motion) }
+@keyframes rise { from { transform:translateY(10px); opacity:.35 } }
+.guide-step h3 { font-size:clamp(22px,6.4vw,28px); line-height:1.26; margin:0 0 10px; letter-spacing:-.048em; outline:0 }
+.guide-step p:not(.feedback) { color:#ceccd7; line-height:1.6; font-size:16px }
+.guide-step a,.guide-step summary,#copy-source-guide,.file {
+  font-size:15px; font-weight:700; min-height:44px; color:var(--tint); cursor:pointer;
 }
-.guide-step a { display:inline-flex; align-items:center; gap:6px; margin:8px 0 }
-.guide-step a:hover { text-decoration:underline }
-.guide-step a svg { width:16px; height:16px }
+.guide-step a,.file { display:inline-flex; align-items:center }
+.guide-step a { margin:8px 0 }
+.guide-step a:hover,.file:hover { text-decoration:underline }
 .guide-step details { border-top:1px solid var(--hair) }
-.guide-step summary { color:#d8d3e5; line-height:24px; padding:10px 0 }
-.guide-art { display:flex; align-items:center; margin-bottom:20px }
-.guide-art svg,.guide-art img { width:56px; height:56px; background:#fff; padding:10px; border-radius:16px }
-.guide-art .muse { color:#1755ea }
-.guide-line { width:34px; border-top:2px dotted #a59db7; margin:0 8px }
-.guide-actions { display:flex; gap:10px; padding:14px 22px 22px }
-.guide-actions button { min-height:50px; font-size:16px; border-radius:14px; padding:10px 8px }
-#understood { flex:1; line-height:1.4 }
-#guide-prev { flex:0 0 26%; background:#35323f; font-weight:700 }
-#guide-profile .profile-field { padding-inline:10px; gap:6px }
-#guide-profile input::placeholder { font-size:13px }
-@media(max-height:530px) {
-  .guide-step { min-height:0 }
+.guide-step summary { color:#dedbe6; line-height:24px; padding:10px 0 }
+.guide-art {
+  --size:clamp(78px,13dvh,108px);
+  display:flex; align-items:center; justify-content:center; gap:clamp(9px,3.8vw,16px);
+  height:clamp(130px,22dvh,196px); position:relative; isolation:isolate;
+  margin:0 calc(-1 * var(--pad)); overflow:hidden;
+  background:radial-gradient(ellipse closest-side,#85467550,transparent);
+}
+.guide-art::before,.guide-art::after {
+  content:""; position:absolute; z-index:-1; width:138%; height:50%; bottom:29%;
+  transform:rotate(-17deg); border-radius:50%;
+  border-bottom:3px solid #ffe1bf;
+  box-shadow:0 2px 2px #ff9167,0 4px 2px #ff5a85,0 7px 3px #ae73ff,0 10px 18px #ff5fa66e;
+}
+.guide-art::after { transform:rotate(-14deg); bottom:30%; filter:blur(3px); opacity:.7 }
+.tile {
+  display:grid; place-items:center; width:var(--size); height:var(--size); border-radius:27%;
+  transform:rotate(-7deg); background:linear-gradient(145deg,#fff,#e5e0ed); color:#131216;
+  box-shadow:inset 0 -5px 6px #9794ad82,inset 0 5px 4px white,0 16px 28px #0007;
+}
+svg.tile.muse { padding:calc(var(--size) * .12); color:#244fee }
+.tile.threads { background:linear-gradient(135deg,#47474e,#111115 63%); box-shadow:inset 1px 1px 2px #e8e8f096,inset -2px -3px 4px #ffffff26,0 16px 28px #0008 }
+.tile img { width:62%; filter:brightness(0) invert(1) }
+.tile.send { padding:calc(var(--size) * .22) }
+.tile svg { width:72%; height:72% }
+.connector { width:34px; height:34px; padding:6px; background:#24232b; border:1px solid var(--hair); border-radius:50% }
+.guide-art:has(.connector) { --size:clamp(64px,10.8dvh,90px) }
+.connector + .tile { transform:rotate(6deg) }
+.guide-actions { flex:none; padding:14px var(--pad) 18px }
+.guide-actions button:not(.primary) { display:block; margin:6px auto 0; min-height:44px; font-size:15px; font-weight:680; color:#e3dfea }
+#understood:disabled { opacity:.6 }
+.field-title,.answer-heading { font-size:15px; font-weight:700; margin-top:16px; display:block }
+.answer-heading { display:flex; align-items:center; justify-content:space-between }
+.profile-field,#guide textarea {
+  width:100%; border-radius:14px; border:1px solid #ffffff38; background:#09090d;
+  padding:12px 14px; font-size:16px; margin-top:7px;
+}
+.profile-field { display:flex; align-items:center; gap:8px; min-height:52px; cursor:text }
+.at { font:bold 18px system-ui; color:#d4d2dd }
+.profile-field:has(input:not(:placeholder-shown)) .at { display:none }
+#profile { flex:1; outline:none }
+.profile-field:focus-within { border-color:var(--tint) }
+.profile-field:has(input[aria-invalid=true]) { border-color:#ffadac }
+input::placeholder,textarea::placeholder { color:#a39eaf; font-size:14px }
+#guide textarea { display:block; resize:vertical }
+#guide #answer { margin:0; height:clamp(106px,22dvh,196px) }
+@media(max-height:680px) {
+  .guide-art { height:116px }
+  .guide-step p:not(.feedback) { font-size:15px }
+  .guide-actions { padding-block:9px 12px }
+  .guide-actions .primary { min-height:48px }
+}
+@media(max-height:510px) {
   .guide-art { display:none }
-  .guide-body { padding-top:14px }
-  .guide-actions { padding-block:10px }
+  #guide header { padding-block:0 }
+  .guide-body { padding-top:12px }
+  .guide-actions { padding-block:6px }
+  .guide-actions button:not(.primary) { margin-top:0 }
 }
 #saved-report { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:center; padding:14px 16px; border:1px solid var(--hair); border-radius:15px; background:#191820 }
 .saved-summary { display:grid; gap:3px; overflow:hidden; font-size:14px }
@@ -233,15 +230,13 @@ body:has(#guide[open]) { overflow:hidden }
 #resume { min-height:44px; padding-inline:13px; border-radius:12px; font-size:14px }
 #new-report { justify-self:end; color:var(--soft); min-height:44px; padding:5px 0 }
 #new-report:not([hidden]) + #resume { grid-column:1/-1 }
-#saved-report:not([hidden]) + .provider-heading { margin-top:12px }
-.provider-heading:has(+ #prepare-report[hidden]) { justify-content:center }
-.provider-heading:has(+ #prepare-report[hidden]) #provider-title { display:none }
+#saved-report:not([hidden]) { margin-bottom:18px }
 #result { height:100vh; height:100dvh; display:flex; flex-direction:column; background:#14121c }
 iframe { width:100%; min-height:0; border:0; flex:1; background:white }
 @media(min-width:561px) {
   #setup { padding-inline:12px }
   .poster { width:clamp(418px,55svh,480px) }
-  #art { max-height:390px }
+  #art { max-height:446px }
 }
 @media(max-width:560px) {
   #setup { --edge:0px; display:block; background:var(--ink) }
@@ -250,16 +245,14 @@ iframe { width:100%; min-height:0; border:0; flex:1; background:white }
 }
 @media(max-height:760px) {
   .mast { height:53px }
-  .flow { padding-top:8px; padding-bottom:var(--bottom) }
+  .flow { padding-top:24px; padding-bottom:var(--bottom) }
   #art { min-height:calc(30svh + var(--top)) }
   .intro p { margin-top:8px }
-  .receive { margin-top:var(--space) }
-  .answer-field { min-height:55px; padding-block:5px }
   footer { padding-top:3px }
 }
 @media(max-height:620px) {
   #art { min-height:176px }
-  .flow { padding-top:5px }
+  .flow { padding-top:14px }
   .privacy { margin:6px 0 }
   h1 { font-size:min(9.6vw,31px) }
   .intro { margin-top:-4px }
@@ -274,21 +267,19 @@ iframe { width:100%; min-height:0; border:0; flex:1; background:white }
 @media(max-width:365px) {
   #setup { --gutter:16px }
   .intro p { font-size:12.5px }
-  .actions { gap:7px }
-  .primary { font-size:14px }
-  #ai-link,.provider { font-size:13px }
-  .provider span { gap:4px }
-  .provider svg { width:16px; height:16px }
-  #answer::placeholder { font-size:13px }
-  #help,.follow-link { font-size:13px }
+  .follow-link { font-size:13px }
+  #guide-title { font-size:14px }
+  #guide header { gap:0 }
+  #start-muse { min-height:50px }
 }
 @media (hover:hover) {
-  #copy:hover,#ai-link:hover,.file:hover,#help:hover,#render:hover { filter:brightness(1.14) }
-  .provider:hover,.follow-link:hover { color:white }
+  .alternatives button:hover,#guide header button:hover { background:#ffffff13 }
+  .primary:hover { background:#ffe3cc }
+  .follow-link:hover { color:white }
   .follow-link:hover .heart { transform:rotate(0) scale(1.16) }
 }
 @media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after { transition:none!important; animation:none!important }
+  *,*::before,*::after { animation:none!important; transition:none!important }
 }
 </style>
 </head>
@@ -315,64 +306,22 @@ iframe { width:100%; min-height:0; border:0; flex:1; background:white }
      <button id="new-report" type="button" class="text-link">새로 분석</button>
      <button id="resume" type="button" class="primary">내 리포트 열기</button>
     </section>
-    <div class="provider-heading">
-     <span id="provider-title">AI 선택</span>
-     <button type="button" id="help" aria-haspopup="dialog" aria-controls="guide">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.65 2.65 0 1 1 4.1 2.3C12.6 12 12 12.4 12 13.4m0 3h.01"/></svg>Muse 연결 방법
-     </button>
-    </div>
     <div id="prepare-report">
-    <section aria-label="프롬프트 보내기">
-     <fieldset aria-labelledby="provider-title">
-      <label class="provider"><input type="radio" name="ai" value="Muse" checked><span>
-       <svg class="muse" viewBox="0 0 32 32" aria-hidden="true"><path id="muse-mark" d="M3 22C6 13 10 6 12 6c3 0-2 12-2 17C14 14 18 8 20 8c3 0-2 12-2 15 4-8 8-13 10-12 2 1-5 13 0 14"/></svg>Muse</span></label>
-      <label class="provider"><input type="radio" name="ai" value="ChatGPT"><span>
-       <svg class="gpt" viewBox="0 0 32 32" aria-hidden="true">
+     <button class="primary" id="start-muse" type="button" data-provider="Muse" aria-haspopup="dialog" aria-controls="guide">
+      <svg class="muse" viewBox="0 0 32 32" aria-hidden="true"><path id="muse-mark" d="M3 22C6 13 10 6 12 6c3 0-2 12-2 17C14 14 18 8 20 8c3 0-2 12-2 15 4-8 8-13 10-12 2 1-5 13 0 14"/></svg>Muse로 시작하기
+     </button>
+     <div class="alternatives">
+      <button type="button" data-provider="ChatGPT" aria-haspopup="dialog" aria-controls="guide"><svg class="gpt" viewBox="0 0 32 32" aria-hidden="true">
         <path id="knot" d="M11 18.8V8.7a6.4 6.4 0 0 1 12.1-2.8l.4.8"/>
         <use href="#knot" transform="rotate(60 16 16)"/><use href="#knot" transform="rotate(120 16 16)"/>
         <use href="#knot" transform="rotate(180 16 16)"/><use href="#knot" transform="rotate(240 16 16)"/>
         <use href="#knot" transform="rotate(300 16 16)"/>
-       </svg>ChatGPT</span></label>
-      <label class="provider"><input type="radio" name="ai" value="Claude"><span>
-       <svg class="claude" viewBox="0 0 28 28" aria-hidden="true"><path d="m14 1 .1 13L21 3m4 4-11 7 13-1m-.8 6L14 14l8.8 10M17 27l-3-13-3.5 12.5M5 23l9-9-12 5m-1-6 13 1L3 7m5-4 6 11"/></svg>Claude</span></label>
-     </fieldset>
-     <div id="profile-slot">
-     <div id="profile-entry">
-     <label class="profile-field">
-      <span class="at" aria-hidden="true">@</span>
-      <span class="sr">Threads 계정 이름, 프로필 주소 또는 원글 링크</span>
-      <input id="profile" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 Threads 링크" aria-describedby="profile-status">
-     </label>
-     <p id="profile-status" class="feedback" role="status"></p>
+       </svg>ChatGPT</button>
+      <button type="button" data-provider="Claude" aria-haspopup="dialog" aria-controls="guide"><svg class="claude" viewBox="0 0 28 28" aria-hidden="true"><path d="m14 1 .1 13L21 3m4 4-11 7 13-1m-.8 6L14 14l8.8 10M17 27l-3-13-3.5 12.5M5 23l9-9-12 5m-1-6 13 1L3 7m5-4 6 11"/></svg>Claude</button>
      </div>
-     </div>
-     <div class="actions">
-      <button class="primary" id="copy" type="button">
-       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/></svg>
-       <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>
-       <span aria-live="polite">프롬프트 복사</span>
-      </button>
-      <a id="ai-link" href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 ↗</a>
-     </div>
-     <p class="feedback" id="copy-status" role="status"></p>
-     <textarea id="manual" rows="4" aria-label="복사할 프롬프트" readonly hidden></textarea>
-    </section>
-    <section class="receive" aria-labelledby="answer-title">
-     <label class="sr" id="answer-title" for="answer">AI 답변 붙여넣기</label>
-     <div class="answer-field">
-      <label class="file" for="file" title="파일 열기">
-       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 12.5l6-6a2.3 2.3 0 0 1 3.3 3.3l-8.1 8.1a4.2 4.2 0 0 1-6-6l8-8a6 6 0 0 1 8.5 8.5l-8.1 8.1"/></svg><span class="sr">파일 열기</span>
-      </label>
-      <input type="file" class="sr" id="file" accept=".json,.txt,text/plain,application/json">
-      <textarea id="answer" rows="2" placeholder="AI 답변 전체 붙여넣기" spellcheck="false" aria-describedby="answer-status"></textarea>
-      <button id="render" type="button" aria-label="내 리포트 보기" title="내 리포트 보기">
-       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-      </button>
-     </div>
-     <p class="feedback" id="answer-status" role="status"></p>
-     <button class="text-link" id="repair" type="button" hidden>AI에 보낼 수정 요청 복사</button>
-     <textarea id="repair-manual" rows="3" aria-label="복사할 수정 요청" readonly hidden></textarea>
-    </section>
+     <button id="paste" type="button" aria-haspopup="dialog" aria-controls="guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/></svg>AI 답변 붙여넣기
+     </button>
     </div>
     <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></svg>리포트는 이 브라우저에만 저장돼요</p>
     <footer>
@@ -391,54 +340,86 @@ iframe { width:100%; min-height:0; border:0; flex:1; background:white }
  </div>
  <dialog id="guide" aria-labelledby="guide-title">
   <header>
-   <h2 id="guide-title">Muse 연결 방법</h2>
+   <button id="guide-prev" type="button" aria-label="이전 단계" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <h2 id="guide-title">Muse 시작하기</h2>
    <span id="guide-count" aria-live="polite"></span>
    <button id="dismiss" aria-label="닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </header>
   <progress id="guide-progress" aria-label="안내 진행 단계" value="1" max="4"></progress>
   <div class="guide-body">
-   <section class="guide-step">
+   <section class="guide-step" data-action="로그인했어요">
     <div class="guide-art" aria-hidden="true">
-     <svg class="muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
+     <svg class="tile muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
     </div>
     <h3 tabindex="-1">Muse에 로그인해요</h3>
-    <p>Threads에 쓰는 <strong>Meta 계정</strong>으로 로그인하고 여기로 돌아오세요. 이미 로그인했다면 다음을 눌러요.</p>
-    <a href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    <p>Threads에 쓰는 Meta 계정으로 Muse에 로그인한 뒤 여기로 돌아오세요.</p>
+    <a href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 ↗</a>
    </section>
-   <section class="guide-step" hidden>
+   <section class="guide-step" data-action="내 계정을 확인했어요" hidden>
     <div class="guide-art" aria-hidden="true">
-     <svg class="muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
-     <span class="guide-line"></span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KIDxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEwMTExNiIgc3Ryb2tlLXdpZHRoPSI5LjYiIGQ9Ik04OSAzM0M4MyAxMyA3MCA1IDUwIDVDMjMgNSAxMSAyMiAxMSA1MEMxMSA3OSAyNCA5NSA1MCA5NUM3MSA5NSA4NSA4MyA4NSA2OUM4NSA1NCA3MiA0NyA1NCA0N0M0MyA0NyAzNSA1MiAzNSA2MEMzNSA2OCA0MSA3MiA1MCA3MkM2MiA3MiA2OCA2NCA2OCA0OUM2OCAzNSA2MiAyOCA1MSAyOEM0MyAyOCAzOCAzMSAzNSAzNiIvPgo8L3N2Zz4K" alt="">
+     <svg class="tile muse" viewBox="0 0 32 32"><use href="#muse-mark"/></svg>
+     <svg class="connector" viewBox="0 0 24 24"><path d="M9 15l6-6m-5-1 2-2a4.2 4.2 0 0 1 6 6l-2 2m-2 2-2 2a4.2 4.2 0 0 1-6-6l2-2"/></svg>
+     <span class="tile threads"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KIDxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEwMTExNiIgc3Ryb2tlLXdpZHRoPSI5LjYiIGQ9Ik04OSAzM0M4MyAxMyA3MCA1IDUwIDVDMjMgNSAxMSAyMiAxMSA1MEMxMSA3OSAyNCA5NSA1MCA5NUM3MSA5NSA4NSA4MyA4NSA2OUM4NSA1NCA3MiA0NyA1NCA0N0M0MyA0NyAzNSA1MiAzNSA2MEMzNSA2OCA0MSA3MiA1MCA3MkM2MiA3MiA2OCA2NCA2OCA0OUM2OCAzNSA2MiAyOCA1MSAyOEM0MyAyOCAzOCAzMSAzNSAzNiIvPgo8L3N2Zz4K" alt=""></span>
     </div>
-    <h3 tabindex="-1">Threads 계정을 확인해요</h3>
-    <p>Muse와 Threads가 <strong>같은 계정 센터</strong>에 있으면 자동으로 연결돼요. 프로필 목록에서 내 Threads 아이디를 찾아보세요.</p>
-    <a href="https://accountscenter.threads.com/" target="_blank" rel="noopener noreferrer">계정 센터 열기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-    <details><summary>내 아이디가 안 보여요</summary>
-     <p>Threads 앱에서 프로필 메뉴를 열고 <strong>계정 센터</strong>를 찾아보세요. 거기에 표시된 계정으로 Muse에 다시 로그인해요.</p>
+    <h3 tabindex="-1">Threads 연결을 확인해요</h3>
+    <p>Muse와 Threads가 같은 계정 센터에 있으면 자동으로 연결돼요. 프로필 목록에서 내 Threads 계정을 확인하세요.</p>
+    <a href="https://accountscenter.threads.com/" target="_blank" rel="noopener noreferrer">계정 센터 열기 ↗</a>
+    <details><summary>내 계정이 안 보여요</summary>
+     <p>Threads 앱의 프로필 메뉴에서 계정 센터를 열어 보세요. 거기에 표시된 계정으로 Muse에 다시 로그인해요.</p>
     </details>
    </section>
-   <section class="guide-step" hidden>
-    <h3 tabindex="-1">분석할 계정을 입력해요</h3>
-    <p>내 Threads 아이디나 프로필 링크를 넣어 주세요. 최근 <strong>15일</strong> 동안 쓴 글을 분석할 요청문을 복사할게요.</p>
-    <div id="guide-profile"></div>
+   <section class="guide-step" data-action="분석 요청문 복사" hidden>
+    <div class="guide-art" aria-hidden="true"><span class="tile threads"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KIDxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEwMTExNiIgc3Ryb2tlLXdpZHRoPSI5LjYiIGQ9Ik04OSAzM0M4MyAxMyA3MCA1IDUwIDVDMjMgNSAxMSAyMiAxMSA1MEMxMSA3OSAyNCA5NSA1MCA5NUM3MSA5NSA4NSA4MyA4NSA2OUM4NSA1NCA3MiA0NyA1NCA0N0M0MyA0NyAzNSA1MiAzNSA2MEMzNSA2OCA0MSA3MiA1MCA3MkM2MiA3MiA2OCA2NCA2OCA0OUM2OCAzNSA2MiAyOCA1MSAyOEM0MyAyOCAzOCAzMSAzNSAzNiIvPgo8L3N2Zz4K" alt=""></span></div>
+    <h3 tabindex="-1">어느 계정을 분석할까요?</h3>
+    <p>아이디나 링크를 입력하면 최근 15일간의 글을 분석할 요청문을 만들어요.</p>
+    <span class="field-title" id="profile-title">내 Threads 계정</span>
+    <label class="profile-field">
+     <span class="at" aria-hidden="true">@</span>
+     <input id="profile" aria-labelledby="profile-title" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="계정 이름 또는 Threads 링크" aria-describedby="profile-status">
+    </label>
+    <p id="profile-status" class="feedback" role="status"></p>
     <p class="feedback" id="guide-status" role="status"></p>
     <textarea id="guide-manual" rows="3" aria-label="직접 복사할 분석 요청문" readonly hidden></textarea>
    </section>
-   <section class="guide-step" hidden>
-    <h3 tabindex="-1">Muse에 요청문을 보내요</h3>
-    <p>Muse 채팅창에 요청문을 <strong>붙여넣고 전송</strong>해요. 답변 전체를 복사해 여기로 돌아오세요. 답변을 입력란에 붙여넣고 화살표를 누르면 리포트가 열려요.</p>
-    <a href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Muse 열기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-    <details><summary>Muse가 글을 못 읽어요</summary>
+   <section class="guide-step" data-action="답변 붙여넣기" hidden>
+    <div class="guide-art" aria-hidden="true">
+     <svg class="tile send" viewBox="0 0 24 24"><path d="M2 5.7 22 2.4 15.5 22 11 13 2 5.7ZM11 13 22 2.4"/></svg>
+     <svg class="connector" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+     <span class="tile" id="destination"></span>
+    </div>
+    <h3 tabindex="-1" id="send-title"></h3>
+    <p><span id="copied" hidden>요청문을 복사했어요. </span>새 채팅에 붙여넣고 전송한 뒤 답변 전체를 복사해서 돌아오세요.</p>
+    <a id="ai-link" target="_blank" rel="noopener noreferrer"></a>
+    <details id="prompt-preview"><summary>요청문 확인하기</summary>
+     <textarea id="prompt-text" rows="5" aria-label="분석 요청문" readonly></textarea>
+    </details>
+    <details><summary>AI가 글을 못 읽어요</summary>
      <p>Threads 앱에서 내 글의 <strong>공유 → 링크 복사</strong>를 눌러 같은 채팅에 보내세요. 본문과 날짜가 담긴 캡처도 함께 보낼 수 있어요.</p>
      <button class="text-link" id="copy-source-guide" type="button">글 자료 양식 복사</button>
      <p class="feedback" id="source-status" role="status"></p>
      <textarea id="source-manual" rows="3" aria-label="복사할 글 자료 양식" readonly hidden></textarea>
     </details>
+    <p class="feedback" id="recopy-status" role="status"></p>
+   </section>
+   <section class="guide-step" data-action="내 리포트 보기" hidden>
+    <h3 tabindex="-1">답변을 붙여넣어요</h3>
+    <p>AI가 보내준 답변 전체를 붙여넣거나 JSON, TXT 파일을 열어 주세요.</p>
+    <div class="answer-heading">
+     <label for="answer">분석 답변</label>
+     <label class="file" for="file">파일 열기</label>
+     <input type="file" class="sr" id="file" accept=".json,.txt,text/plain,application/json">
+    </div>
+    <textarea id="answer" rows="6" placeholder="AI 답변 전체 붙여넣기" spellcheck="false" aria-describedby="answer-status"></textarea>
+    <p class="feedback" id="answer-status" role="status"></p>
+    <button class="text-link" id="repair" type="button" hidden>AI에 보낼 수정 요청 복사</button>
+    <textarea id="repair-manual" rows="3" aria-label="복사할 수정 요청" readonly hidden></textarea>
    </section>
   </div>
   <div class="guide-actions">
-   <button id="guide-prev" type="button" hidden>이전</button>
-   <button id="understood" type="button" class="primary">다음</button>
+   <button id="understood" type="button" class="primary"></button>
+   <button id="skip" type="button" hidden>이미 연결했어요</button>
+   <button id="restart" type="button" hidden>연결 방법 다시 보기</button>
+   <button id="recopy" type="button" hidden>요청문 다시 복사</button>
   </div>
  </dialog>
  <section id="result" aria-label="분석 결과" hidden>
@@ -980,7 +961,7 @@ const marker = /(<script id="dataset" type="application\/json">)([\s\S]*?)(<\/sc
 const reportSource = JSON.parse(template.match(marker)[2]);
 const threadHosts = new Set(["threads.com","www.threads.com","threads.net","www.threads.net"]);
 const allowedMetrics = new Set(["views","likes","replies","reposts","quotes","shares","follows","visits"]);
-const aiLinks = {ChatGPT:"https://chatgpt.com/",Claude:"https://claude.ai/new",Muse:$("ai-link").href};
+const aiLinks = {ChatGPT:"https://chatgpt.com/",Claude:"https://claude.ai/new",Muse:"https://muse.ai/"};
 const scene = mountIntro();
 const storageKey = "threads-analysis:report:v1";
 let reportUrl = "";
@@ -1003,8 +984,8 @@ function threadURL(value, handle, post = false) {
   return "https://www.threads.com" + path;
 }
 
-function readProfile() {
-  const text = $("profile").value.trim();
+function readProfile(value) {
+  const text = value.trim();
   if (/^@?[a-z\d._]+$/i.test(text)) {
     return {profile:threadURL("https://www.threads.com/@" + text.replace(/^@/,""))};
   }
@@ -1019,7 +1000,7 @@ function readProfile() {
 function requireProfile() {
   const field = $("profile");
   try {
-    const source = readProfile();
+    const source = readProfile(field.value);
     field.removeAttribute("aria-invalid");
     status("profile-status","");
     return source;
@@ -1045,7 +1026,7 @@ function status(id, value, error = false) {
   $(id).classList.toggle("is-error",error);
 }
 
-async function copy(text, success, field = $("manual")) {
+async function copy(text, success, field) {
   try {
     await navigator.clipboard.writeText(text);
     field.hidden = true;
@@ -1059,78 +1040,170 @@ async function copy(text, success, field = $("manual")) {
   }
 }
 
+const guide = $("guide");
+const guideKey = "threads-analysis:guide:v1";
+const guideSteps = [...guide.querySelectorAll(".guide-step")];
+const profileStep = 2;
+const sendStep = 3;
+const answerStep = 4;
+let provider;
+let guideStep;
+let revision = 0;
+
+function rememberGuide() {
+  try {
+    if (!guide.open || !provider) {
+      sessionStorage.removeItem(guideKey);
+      return;
+    }
+    const state = {provider, step:guideStep, time:Date.now()};
+    if (guideStep >= profileStep && $("profile").value.trim()) {
+      try {
+        const source = readProfile($("profile").value);
+        state.account = source.post || source.profile;
+      } catch {
+        // Keep the current step, but discard incomplete links.
+      }
+    }
+    sessionStorage.setItem(guideKey, JSON.stringify(state));
+  } catch {
+    // No resume when tab storage is restricted.
+  }
+}
+
+function restoreGuide() {
+  let state;
+  try {
+    state = JSON.parse(sessionStorage.getItem(guideKey));
+    if (!state || typeof state.provider !== "string" || !Object.hasOwn(aiLinks,state.provider) || !Number.isFinite(state.time)
+        || Date.now() - state.time > 3600000 || !Number.isInteger(state.step)
+        || state.step < (state.provider === "Muse" ? 0 : profileStep) || state.step > answerStep) return;
+    if (state.account) {
+      const source = readProfile(state.account);
+      $("profile").value = source.post || new URL(source.profile).pathname.slice(2);
+    } else if (state.step > profileStep) return;
+  } catch {
+    return;
+  }
+  if (saved) refreshSavedReport(true);
+  openGuide(state.provider, state.step);
+}
+
 function resetPrompt() {
   $("profile").removeAttribute("aria-invalid");
-  $("copy").parentElement.classList.remove("copied");
-  $("copy").querySelector("span").textContent="프롬프트 복사";
-  $("manual").hidden=true;
-  $("guide-manual").hidden=true;
-  status("guide-status","");
-  if (guide.open) $("understood").textContent = nextLabels[guideStep];
-  status("profile-status","");
-  status("copy-status","");
-}
-$("profile").addEventListener("input",resetPrompt);
-$("profile").onkeydown = event => {
-  if (event.key==="Enter" && !event.isComposing) $("profile").blur();
-};
-const guide = $("guide");
-const guideSteps = [...guide.querySelectorAll(".guide-step")];
-const nextLabels = ["다음", "다음", "요청문 복사", "답변 입력하러 가기"];
-let guideStep = 0;
-function showStep(index) {
-  guideStep = index;
-  guideSteps.forEach((step, i) => { step.hidden = i !== index; });
-  $("guide-progress").value = index + 1;
-  $("guide-count").textContent = (index + 1) + " / " + guideSteps.length;
-  $("guide-prev").hidden = index === 0;
-  $("understood").textContent = nextLabels[index];
-  // Keep the profile, validation and autofill state in a single field.
-  const slot = index === 2 ? $("guide-profile") : $("profile-slot");
-  slot.append($("profile-entry"));
   $("guide-manual").hidden = true;
+  status("profile-status","");
   status("guide-status","");
-  const body = guide.querySelector(".guide-body");
-  body.scrollTop = 0;
-  guideSteps[index].querySelector("h3").focus({preventScroll:true});
+  $("understood").textContent = guideSteps[guideStep].dataset.action;
 }
-$("help").onclick = () => {
+
+function openGuide(name, step) {
+  provider = name;
+  if (name) {
+    $("setup").dataset.theme = name;
+    scene.choose(name);
+    $("ai-link").href = aiLinks[name];
+    $("ai-link").textContent = name + " 열기 ↗";
+    $("send-title").textContent = name + "에 붙여넣어요";
+    const icon = document.querySelector('[data-provider="' + name + '"] svg').cloneNode(true);
+    icon.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+    $("destination").replaceChildren(icon);
+  }
   guide.showModal();
-  showStep(0);
-};
+  showStep(step);
+}
+
+function showStep(index, copied = false) {
+  revision++;
+  guideStep = index;
+  const first = provider === "Muse" ? 0 : profileStep;
+  const input = index === answerStep;
+  guideSteps.forEach((step,i) => { step.hidden = i !== index; });
+  guide.querySelectorAll("details").forEach(item => { item.open = false; });
+  $("guide-title").textContent = input ? "Threads 분석" : provider + " 시작하기";
+  $("guide-prev").hidden = !provider || index === first;
+  $("guide-progress").hidden = input;
+  $("guide-count").textContent = input ? "" : (index - first + 1) + " / " + (answerStep - first);
+  if (!input) {
+    $("guide-progress").max = answerStep - first;
+    $("guide-progress").value = index - first + 1;
+  }
+  $("skip").hidden = index !== 0;
+  $("restart").hidden = index !== profileStep || provider !== "Muse";
+  $("recopy").hidden = index !== sendStep;
+  $("copied").hidden = !copied;
+  $("understood").disabled = false;
+  $("profile").readOnly = false;
+  resetPrompt();
+  status("recopy-status","");
+  if (index === sendStep) {
+    const source = readProfile($("profile").value);
+    $("prompt-text").value = makePrompt(source);
+    $("prompt-preview").querySelector("summary").textContent = new URL(source.profile).pathname.slice(1) + " 요청문 확인하기";
+  }
+  guide.querySelector(".guide-body").scrollTop = 0;
+  guideSteps[index].querySelector("h3").focus({preventScroll:true});
+  rememberGuide();
+}
+
+for (const button of document.querySelectorAll("[data-provider]")) {
+  const name = button.dataset.provider;
+  button.onclick = () => openGuide(name, name === "Muse" ? 0 : profileStep);
+}
+$("paste").onclick = () => openGuide(null,answerStep);
 $("dismiss").onclick = () => guide.close();
 guide.addEventListener("close", () => {
-  $("profile-slot").append($("profile-entry"));
-  guide.querySelectorAll("details").forEach(item => { item.open = false; });
+  revision++;
+  rememberGuide();
   $("source-manual").hidden = true;
   status("source-status","");
 });
+$("skip").onclick = () => showStep(profileStep);
+$("restart").onclick = () => showStep(0);
 $("guide-prev").onclick = () => showStep(guideStep - 1);
+$("profile").oninput = () => {
+  resetPrompt();
+  rememberGuide();
+};
+$("profile").onkeydown = event => {
+  if (event.key === "Enter" && !event.isComposing) $("understood").click();
+};
 $("understood").onclick = async () => {
-  if (guideStep === 3) {
-    guide.close();
-    $("answer").focus();
-    return;
-  }
-  if (guideStep === 2) {
+  if (guideStep === answerStep) return renderAnswer();
+  if (guideStep === profileStep && $("guide-manual").hidden) {
     const source = requireProfile();
     if (!source) return;
-    if ($("prepare-report").hidden) refreshSavedReport(true);
-    const muse = document.querySelector('[name=ai][value=Muse]');
-    if (!muse.checked) {
-      muse.checked = true;
-      muse.dispatchEvent(new Event("change"));
+    const current = revision;
+    $("understood").disabled = true;
+    $("profile").readOnly = true;
+    const message = await copy(makePrompt(source),"",$("guide-manual"));
+    if (!guide.open || revision !== current) return;
+    if (message) {
+      $("understood").disabled = false;
+      $("profile").readOnly = false;
+      $("understood").textContent = "직접 복사했어요";
+      status("guide-status",message);
+      return;
     }
-    if ($("guide-manual").hidden) {
-      const copied = await copyPrompt(source, $("guide-manual"), "guide-status");
-      if (!guide.open || guideStep !== 2) return;
-      if (!copied) {
-        $("understood").textContent = "복사했어요";
-        return;
-      }
-    }
+    scene.flash();
+    return showStep(sendStep, true);
   }
   showStep(guideStep + 1);
+};
+$("recopy").onclick = async () => {
+  const current = revision;
+  const preview = $("prompt-preview");
+  const field = $("prompt-text");
+  try {
+    await navigator.clipboard.writeText(field.value);
+    if (revision === current) status("recopy-status","요청문을 복사했어요.");
+  } catch {
+    if (revision !== current) return;
+    preview.open = true;
+    field.focus();
+    field.select();
+    status("recopy-status","선택된 요청문을 복사해 주세요.");
+  }
 };
 $("copy-source-guide").onclick=async () => {
   const material = [
@@ -1141,42 +1214,18 @@ $("copy-source-guide").onclick=async () => {
   ].join("\n\n");
   status("source-status",await copy(material,"복사했어요. 같은 AI 채팅에 붙여넣어요.",$("source-manual")));
 };
-for (const provider of document.querySelectorAll("[name=ai]")) {
-  provider.addEventListener("change", () => {
-    resetPrompt();
-    $("setup").dataset.theme = provider.value;
-    scene.choose(provider.value);
-    $("ai-link").href = aiLinks[provider.value];
-    $("ai-link").textContent = provider.value + " 열기 ↗";
-  });
-}
-
-async function copyPrompt(source, field, feedbackId) {
+function makePrompt(source) {
   const postHint = source.post ? "\n- 이 원글부터 확인하고 기간 안에 쓴 글이면 포함해요. " + source.post : "";
-  const access = $("setup").dataset.theme === "Muse"
+  const access = provider === "Muse"
     ? "Muse에 연결된 Threads 프로필이 요청한 계정과 일치하면 그 계정의 원글을 먼저 읽어요. 연결된 프로필이 다르면 요청한 공개 프로필만 확인해요."
     : "사용할 수 있는 브라우저나 웹 검색으로 요청한 계정의 공개 프로필과 원글을 확인해요.";
   const period = analysisPeriod();
-  const text = prompt.replaceAll("{{PROFILE}}",source.profile)
+  return prompt.replaceAll("{{PROFILE}}",source.profile)
     .replaceAll("{{HANDLE}}",new URL(source.profile).pathname.slice(1))
     .replaceAll("{{TODAY}}",period.slice(-10))
     .replaceAll("{{PERIOD}}",period)
     .replace("{{ACCESS}}",access + postHint);
-  const feedback = await copy(text,"",field);
-  status(feedbackId,feedback);
-  if (feedback) return false;
-  $("copy").parentElement.classList.add("copied");
-  $("copy").querySelector("span").textContent="복사 완료";
-  scene.flash();
-  return true;
 }
-$("copy").onclick = () => {
-  const source = requireProfile();
-  if (source) return copyPrompt(source, $("manual"), "copy-status");
-};
-$("ai-link").addEventListener("click",event => {
-  if (!requireProfile()) event.preventDefault();
-});
 
 function parse(text) {
   const trimmed = text.trim();
@@ -1457,9 +1506,8 @@ $("new-report").onclick = () => {
   $("profile").value = "";
   $("answer").value = "";
   $("answer").dispatchEvent(new Event("input"));
-  resetPrompt();
   refreshSavedReport(true);
-  $("profile").focus();
+  $("start-muse").focus();
 };
 function closeReport() {
   $("result").hidden = true;
@@ -1481,12 +1529,8 @@ function renderAnswer() {
   status("answer-status","");
   try {
     const data = normalize(parse($("answer").value));
-    if (!$("profile").value.trim()) {
-      $("profile").value = data.account.handle;
-      resetPrompt();
-    }
-    if (!requireProfile()) return;
     saveReport(data);
+    guide.close();
     $("answer").value = "";
     refreshSavedReport();
     show(data,$("resume"),{temporary:!savedToBrowser});
@@ -1496,8 +1540,8 @@ function renderAnswer() {
     $("repair").hidden = !$("answer").value.trim();
   }
 }
-$("render").onclick = renderAnswer;
 $("answer").oninput = () => {
+  revision++;
   status("answer-status","");
   $("repair").hidden = true;
   $("repair-manual").hidden = true;
@@ -1508,15 +1552,19 @@ $("repair").onclick = async () => {
 $("file").onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
+  const current = ++revision;
   event.target.value = "";
   try {
     if (file.size > 4000000) throw new Error("파일이 너무 커요. 최근 15일에서 원글을 최대 30편으로 줄여 주세요.");
-    $("answer").value = await file.text();
+    const text = await file.text();
+    if (!guide.open || revision !== current) return;
+    $("answer").value = text;
     renderAnswer();
   } catch (error) {
-    status("answer-status",error.message,true);
+    if (guide.open && revision === current) status("answer-status",error.message,true);
   }
 };
+restoreGuide();
 
 </script>
 </body>
