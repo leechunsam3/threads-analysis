@@ -290,6 +290,7 @@ function makePrompt(source) {
     .replaceAll("{{HANDLE}}",source ? new URL(source.profile).pathname.slice(1) : "@실제아이디")
     .replaceAll("{{TODAY}}",period.slice(-10))
     .replaceAll("{{PERIOD}}",period)
+    .replace("{{COMMENTS}}",source ? "" : "fetch-post-comments로 조회해 ")
     .replace("{{ACCESS}}",access + postHint);
 }
 
@@ -298,7 +299,7 @@ function parse(text) {
   if (!trimmed) throw new Error("AI가 준 결과를 먼저 붙여넣어 주세요.");
   if (trimmed.length > 2000000) throw new Error("답변이 너무 길어요. 최근 15일에서 원글을 최대 30편으로 줄여 주세요.");
   const payload = trimmed.startsWith("{") || trimmed.startsWith('"')
-    ? trimmed : (trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1] ?? trimmed).trim();
+    ? trimmed : (trimmed.match(/```(?:json)?[ \t]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/im)?.[1] ?? trimmed).trim();
   try {
     const parsed = JSON.parse(payload);
     return typeof parsed === "string" ? JSON.parse(parsed) : parsed;
@@ -602,7 +603,7 @@ function renderAnswer() {
     show(data,$("resume"),{temporary:!savedToBrowser});
   } catch (error) {
     status("answer-status",error.message,true);
-    repairText = "리포트에서 아래 문제를 고쳐 주세요. 확인한 원글과 수치는 그대로 두고, 수정한 JSON 객체 하나를 출력해 주세요.\n" + error.message;
+    repairText = "리포트에서 아래 문제를 고쳐 주세요. 확인한 원글과 수치는 그대로 두고, 수정한 JSON 객체 하나만 JSON 코드 블록으로 출력해 주세요. 첫 줄은 ```json, 마지막 줄은 ```로 쓰고 블록 밖에는 아무것도 쓰지 마세요.\n" + error.message;
     $("repair").hidden = !$("answer").value.trim();
   }
 }

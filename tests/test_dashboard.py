@@ -13,6 +13,21 @@ class ReportTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((ROOT / "examples/demo.json").read_text(encoding="utf-8"))
 
+    def test_portal_prompt_has_complete_json_example(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        data = html.split('<script type="application/json" id="portal-data">', 1)[1].split("</script>", 1)[0]
+        prompt = json.loads(data)["prompt"]
+        self.assertTrue(prompt.rstrip().endswith("[요청문 끝]"))
+        self.assertIn("media_url", prompt)
+        self.assertIn("{{COMMENTS}}", prompt)
+        self.assertEqual(prompt.count("\n```json\n"), 1)
+        self.assertEqual(prompt.count("\n```\n"), 1)
+        example = json.loads(prompt.split("\n```json\n")[1].split("\n```\n")[0])
+        self.assertEqual(example["v"], 1)
+        self.assertIn("principles", example["account"])
+        self.assertIn("growthReview", example["account"])
+        self.assertIn("observation", example["posts"][0]["analysis"])
+
     def test_demo_reproducible(self):
         renderer.validate(self.data)
         page = renderer.render_html(self.data)
